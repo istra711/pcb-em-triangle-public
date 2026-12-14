@@ -18,8 +18,8 @@ calibration.
 
 A prebuilt Windows x64 GUI executable is attached to the
 [latest GitHub release](https://github.com/istra711/pcb-em-triangle-public/releases/latest)
-(`mom2d-gui-v0.1.0-windows-x64.exe`, single-file PyInstaller build, no Python
-installation required; unsigned binary, Windows SmartScreen may ask for
+(`mom2d-gui-v0.1.1-windows-x64.exe`, 98 MB single-file PyInstaller build, no
+Python installation required; unsigned binary, Windows SmartScreen may ask for
 confirmation). Open an example job from
 [`examples/gui/solver_tests/`](examples/gui/solver_tests/) via *File → Open*,
 then press **Check** or **Run**. The executable contains the GUI and the full
