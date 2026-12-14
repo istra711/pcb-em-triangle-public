@@ -109,6 +109,12 @@ screenshots show the ring-resonator example from
 [`examples/gui/solver_tests/`](examples/gui/solver_tests/) (a 40 × 24 mm
 4.4-permittivity board with a 3 GHz square ring resonator, port P1/P2).
 
+See the dedicated GUI solver-test page
+[`examples/gui/solver_tests/README.md`](examples/gui/solver_tests/README.md)
+for the complete set of example projects: 50 Ω lines at 0.5/0.1/0.05 mm,
+coupled pair, U-bend, stub notch, patch antenna and the ring resonators
+(including the 21-point vector-fit sweep).
+
 | Layout editor | Results viewer |
 |---|---|
 | ![Layout tab](docs/figures/gui/gui_layout.png) | ![Results tab](docs/figures/gui/gui_results_ring21.png) |
@@ -197,7 +203,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 | [`validation/`](validation/) | Acceptance gates (`acceptance.md`), openEMS reference data, Gate 7 raw JSON results, benchmark JSON, historical reports |
 | [`tests/`](tests/) | test suite sources (77 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
-| [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts |
+| [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
 | [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.1-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
