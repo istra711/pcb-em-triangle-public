@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local generated outputs (see docs/step_exports.md)
+exports/
+*.log
+
+# CST artefacts: keep local only until the licence question is clarified
+# (2026-12-14).  openEMS files in the same directory stay tracked.
+validation/gate7/cst/projects/
+validation/gate7/cst/scripts/*.py
+validation/gate7/cst/*.csv
+!validation/gate7/cst/openems_lfl_h1262.csv
+
+# HFSS artefacts: local only until the licence question is clarified
+# (2026-12-14).  No HFSS files were ever tracked in this repository.
+validation/gate7/hfss/
+*.aedt
+*.aedtz
+*.aedtresults
+*.aedtlock
+*.h3d
+*.hfss
+
+# Any local solver-control code (CST/HFSS) must stay outside the repository
+cst_*.py
+hfss_*.py
+export_cst*.py
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+*.bak
+*.tmp

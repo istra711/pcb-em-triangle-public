@@ -1,0 +1,220 @@
+{
+  "started": "2026-11-11T19:42:41.790965+01:00",
+  "checks": [
+    {
+      "name": "build stamp is visible at the top",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "window title contains the build stamp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "50 mm example loads four ports",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "50 mm example loads its subgrid setting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blank patch field generates automatic patches",
+      "ok": true,
+      "detail": "{'factor': 2, 'patches': [(11.0, 2.19, 16.0, 18.19), (55.0, 2.19, 63.0, 18.19), (7.0, 2.19, 10.0, 18.19)], 'auto_patches': True}"
+    },
+    {
+      "name": "automatic patch provenance is recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mesh advice marks subgrid as experimental",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "subgrid estimate exposes basis counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manual patch entry disables automatic provenance",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manual patch override is stored as one rectangle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Help opens a top-level window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Help explains the current subgrid limit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout preview exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zoom survives display-option toggles",
+      "ok": true,
+      "detail": "((1.0, 20.0), (3.0, 12.0)) -> ((1.0, 20.0), (3.0, 12.0))"
+    },
+    {
+      "name": "GUI saves the job and imported mask",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Touchstone path is saved relative to the job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report path is saved relative to the job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mask path is saved relative to the job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "display settings survive job reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log level and heartbeat survive job reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "relative Touchstone path resolves from the job directory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "relative report path resolves from the job directory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Check starts a child process",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Check log includes the GUI solver setup line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "verbose Check log includes solver stage details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Check log ends with the END marker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Check reports success",
+      "ok": true,
+      "detail": "Check passed"
+    },
+    {
+      "name": "Run starts a child process",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Run log includes the GUI solver setup line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "verbose Run log includes solver stage details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Run log ends with the END marker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Run reports a completed solve",
+      "ok": true,
+      "detail": "Loaded out.s2p: 1 points, 2 ports"
+    },
+    {
+      "name": "Run writes Touchstone and report files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "results contain both ports",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GUI loads the Touchstone into the Results tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GUI switches to the Results tab after a run",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timings_s": {
+    "app_start": 1.1642106999643147,
+    "load_50mm_job": 0.23949319985695183,
+    "apply_auto_patches": 0.17150730011053383,
+    "help_open_close": 0.033968300092965364,
+    "draw_toggle_mean": 0.2807766266632825,
+    "save_job": 0.01126739988103509,
+    "reload_job": 0.2460107000079006,
+    "check": 5.345314400037751,
+    "run": 6.255939800059423
+  },
+  "solver": {
+    "auto_patch_count": 3,
+    "subgrid_unknowns": 524,
+    "subgrid_fine_unknowns": 621,
+    "cells": [
+      12,
+      2
+    ],
+    "uniform_unknowns": 38,
+    "ports": 2,
+    "frequencies": 1,
+    "residual_max": 2.842895807428435e-14
+  },
+  "build": {
+    "label": "Build 249 \u00b7 14fbf56 \u00b7 2026-11-11 19:42:29 +0100",
+    "short": "build 249 \u00b7 14fbf56",
+    "number": 249,
+    "commit": "14fbf56",
+    "committed": "2026-11-11 19:42:29 +0100",
+    "source_modified": false
+  },
+  "ok": true,
+  "verdict": "GUI actions passed on the current build.  Action latency is small compared with solver runtime; the remaining decision is meshing, not GUI responsiveness.",
+  "finished": "2026-11-11T19:43:01.224319+01:00"
+}

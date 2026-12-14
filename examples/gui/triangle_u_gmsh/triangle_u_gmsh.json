@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {"h_mm": 1.651, "eps_r": 4.7, "tan_d": 0.02}
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "grid": {
+    "cell_mm": 0.5,
+    "margin_mm": 0.5
+  },
+  "copper": {},
+  "copper_polygons": {
+    "0": [
+      {
+        "points_mm": [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [3.0, 4.0],
+                      [3.0, 1.0], [1.0, 1.0], [1.0, 4.0], [0.0, 4.0]],
+        "holes_mm": []
+      }
+    ]
+  },
+  "ports": [
+    {"name": "P1", "type": "line", "layer": 0, "x_mm": 0.0, "y_mm": 2.5},
+    {"name": "P2", "type": "line", "layer": 0, "x_mm": 4.0, "y_mm": 2.5}
+  ],
+  "sweep": {"f_hz": [1e9, 3e9, 5e9]},
+  "solver": {
+    "z0": 50.0,
+    "mesh": "triangle",
+    "triangle_mesher": "gmsh",
+    "triangle_max_edge_mm": 0.5,
+    "triangle_min_angle_deg": 5.0
+  }
+}

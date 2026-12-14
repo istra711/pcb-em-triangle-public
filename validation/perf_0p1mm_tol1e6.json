@@ -1,0 +1,45 @@
+{
+  "generated": "2026-12-09T04:24:13",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 12, GenuineIntel",
+    "python": "3.11.5",
+    "numpy": "1.26.4",
+    "blas_threads": "1"
+  },
+  "argv": [
+    "tools\\bench_mom.py",
+    "--cases",
+    "line_01_tol1e6",
+    "--out",
+    "validation\\perf_0p1mm_tol1e6.json"
+  ],
+  "cases": [
+    {
+      "case": "line_01_tol1e6",
+      "description": "25 mm line, 0.1 mm raster/FFT, 1 GHz, tol=1e-6",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 65.93881950061768,
+      "wall_all_s": [
+        65.93881950061768
+      ],
+      "peak_rss_mb": 208.494592,
+      "unknowns": 2255,
+      "freq_points": 1,
+      "assembly_s": 10.101664800196886,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 21.81341389939189,
+      "solve_s": 34.00437289942056,
+      "build_s": 31.920448700897396,
+      "residual_max": 9.106333358964084e-07,
+      "adaptive": null
+    }
+  ]
+}

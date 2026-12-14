@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {
+        "h_mm": 0.254,
+        "eps_r": 3.66,
+        "tan_d": 0.0
+      }
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "grid": {
+    "cell_mm": 0.1,
+    "margin_mm": 1.0,
+    "extent_mm": [
+      0.0,
+      3.75,
+      25.0,
+      6.25
+    ]
+  },
+  "ports": [
+    {
+      "name": "P1",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 0.0,
+      "y_mm": 5.0
+    },
+    {
+      "name": "P2",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 25.0,
+      "y_mm": 5.0
+    }
+  ],
+  "sweep": {
+    "f_hz": [
+      1000000000.0
+    ]
+  },
+  "solver": {
+    "z0": 50.0,
+    "tol": 1e-09,
+    "maxiter": 2000,
+    "restart": 200,
+    "n_z": 11,
+    "order": 2,
+    "horizontal": "fft",
+    "direct_max": 256,
+    "nseg": 2,
+    "toeplitz_direct": "auto",
+    "toeplitz_max_unknowns": 20000,
+    "terminal_workers": 8
+  },
+  "results": {
+    "source": "line_50ohm_0100um.s2p",
+    "freq_hz": [
+      1000000000.0
+    ],
+    "s_real": [
+      [
+        [
+          0.04835090929474,
+          0.6325993200354
+        ],
+        [
+          0.6325993200354,
+          0.04835090929467
+        ]
+      ]
+    ],
+    "s_imag": [
+      [
+        [
+          0.03962049853809,
+          -0.771950921518
+        ],
+        [
+          -0.771950921518,
+          0.03962049853818
+        ]
+      ]
+    ],
+    "z0": [
+      50.0,
+      50.0
+    ],
+    "report": {
+      "cell_mm": 0.1,
+      "base_cell_mm": 0.1,
+      "fine_cell_mm": 0.1,
+      "cells": [
+        250,
+        25
+      ],
+      "base_cells": [
+        250,
+        25
+      ],
+      "extent_mm": [
+        0.0,
+        3.75,
+        25.0,
+        6.25
+      ],
+      "unknowns": 2255,
+      "layers": 1,
+      "vias": 0,
+      "ports": [
+        "P1",
+        "P2"
+      ],
+      "stack_total_mm": 0.254,
+      "eps_r": 3.66,
+      "tan_d": 0.0,
+      "horizontal": "fft",
+      "assembly_seconds": 3.9239047998562455,
+      "subgrid": null,
+      "lumped": [],
+      "series": [],
+      "elapsed_s": 7.748933300375938,
+      "build_seconds": 6.93465300090611,
+      "solve_seconds": 0.8142802994698286,
+      "fft_table_seconds": 1.6888874992728233,
+      "toeplitz_direct": true,
+      "toeplitz_fill_seconds": 1.314032499678433,
+      "warm_start": false,
+      "freqs_hz": [
+        1000000000.0
+      ],
+      "z0": 50.0,
+      "residual": [
+        0.0
+      ],
+      "reciprocity": 8.95090418262362e-16,
+      "column_power": [
+        0.999997719275844
+      ]
+    }
+  },
+  "copper": {
+    "0": [
+      {
+        "x0_mm": 0.0,
+        "y0_mm": 4.75,
+        "x1_mm": 25.0,
+        "y1_mm": 5.25
+      }
+    ]
+  }
+}

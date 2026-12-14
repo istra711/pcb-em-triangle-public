@@ -1,0 +1,21 @@
+One prompt. Two weeks. One 2.5D MoM solver for PCBs.
+
+I don't have the programming skills to build something like this myself. So I gave an AI a single sentence: “Build me a 2.5D planar MoM solver.” Two weeks later, there was a working tool with a GUI, 623 tests and eight acceptance gates.
+
+To avoid relying on impressions, I ran three simple cases against Sonnet and openEMS:
+
+• 25 mm microstrip line: |S21| from 1–10 GHz within 0.08 dB of both references.
+• Notch filter with an 8.9 mm open stub: resonance at 4.96 GHz (MoM), 4.90 GHz (openEMS) and 5.00 GHz (Sonnet) — all within 2%.
+• Dipole: 0.469 λ and 71.6 Ω in free space — against 73 Ω from the textbook.
+
+This is not a commercial solver. The mesh is coarse, the impedance is 4–6% high, and via transitions and multilayers are still open. But the S-parameters agree, and the AI found, documented and corrected its own errors.
+
+A year ago, we joked on LinkedIn that an AI couldn't even get a dipole right. That joke has aged badly.
+
+What impressed me most: the AI didn't just write code. It gave itself gates, tests and an error log. The human contribution was the idea, the direction — and the decision about what is good enough.
+
+The long version with all measurements, raw data and the Sonnet/openEMS projects will follow in my profile.
+
+What do you think? Is human creativity our decisive advantage — or will that difference disappear too?
+
+#RF #EMC #PCBDesign #Simulation #AI

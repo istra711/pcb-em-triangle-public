@@ -1,0 +1,8 @@
+%FSLAX46Y46*%
+%MOMM*%
+G04 Coupled microstrip - ground plane*
+G01*
+%ADD10R,220.000000X20.000000*%
+D10*
+X110000000Y10000000D03*
+M02*

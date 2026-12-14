@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {
+        "h_mm": 1.651,
+        "eps_r": 4.7,
+        "tan_d": 0.0
+      }
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "grid": {
+    "cell_mm": 2.0,
+    "margin_mm": 1.0,
+    "extent_mm": [
+      7.0,
+      2.19,
+      213.0,
+      18.19
+    ]
+  },
+  "ports": [
+    {
+      "name": "P1",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 7.0,
+      "y_mm": 13.81
+    },
+    {
+      "name": "P2",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 213.0,
+      "y_mm": 13.81
+    },
+    {
+      "name": "P3",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 7.0,
+      "y_mm": 6.19
+    },
+    {
+      "name": "P4",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 213.0,
+      "y_mm": 6.19
+    }
+  ],
+  "sweep": {
+    "f_hz": [
+      1000000000.0
+    ]
+  },
+  "solver": {
+    "z0": 50.0,
+    "tol": 1e-09,
+    "maxiter": 2000,
+    "n_z": 11,
+    "order": 2,
+    "horizontal": "fft",
+    "direct_max": 0,
+    "nseg": 2
+  },
+  "copper_masks": {
+    "0": {
+      "file": "coupled_200mm_L0.npz",
+      "cell_mm": 2.0,
+      "extent_mm": [
+        7.0,
+        2.19,
+        213.0,
+        18.19
+      ]
+    }
+  }
+}

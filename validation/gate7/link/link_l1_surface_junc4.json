@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {
+        "h_mm": 0.766,
+        "eps_r": 3.66,
+        "tan_d": 0.0
+      }
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "copper_z_mm": {
+    "1": 0.25533333333333336,
+    "2": 0.5106666666666667
+  },
+  "grid": {
+    "cell_mm": 0.5,
+    "extent_mm": [
+      0.0,
+      1.0,
+      6.0,
+      5.0
+    ]
+  },
+  "sweep": {
+    "f_hz": [
+      1000000000.0
+    ]
+  },
+  "solver": {
+    "z0": 50.0,
+    "horizontal": "fft",
+    "n_z": 11,
+    "nseg": 2,
+    "via_surface": {
+      "excess": "surface",
+      "dynamic": false,
+      "excess_f_hz": 1000000.0,
+      "hybrid": true,
+      "self": true
+    }
+  },
+  "ports": [
+    {
+      "name": "P1",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 0.0,
+      "y_mm": 2.75
+    },
+    {
+      "name": "P2",
+      "type": "line",
+      "layer": 2,
+      "x_mm": 6.0,
+      "y_mm": 2.75
+    }
+  ],
+  "vias": [
+    {
+      "layer": 1,
+      "x_mm": 0.75,
+      "y_mm": 2.25,
+      "r_mm": 0.25
+    },
+    {
+      "layer": 1,
+      "x_mm": 0.75,
+      "y_mm": 3.75,
+      "r_mm": 0.25
+    },
+    {
+      "layer": 1,
+      "x_mm": 5.25,
+      "y_mm": 2.25,
+      "r_mm": 0.25
+    },
+    {
+      "layer": 1,
+      "x_mm": 5.25,
+      "y_mm": 3.75,
+      "r_mm": 0.25
+    },
+    {
+      "layer": 0,
+      "to_layer": 2,
+      "x_mm": 4.75,
+      "y_mm": 2.75,
+      "r_mm": 0.25
+    }
+  ],
+  "copper": {
+    "0": [
+      {
+        "x0_mm": 0.0,
+        "y0_mm": 2.5,
+        "x1_mm": 6.0,
+        "y1_mm": 3.0
+      }
+    ],
+    "2": [
+      {
+        "x0_mm": 0.0,
+        "y0_mm": 2.5,
+        "x1_mm": 6.0,
+        "y1_mm": 3.0
+      }
+    ]
+  },
+  "copper_masks": {
+    "1": {
+      "file": "link_ap.npy",
+      "cell_mm": 0.5,
+      "extent_mm": [
+        0.0,
+        1.0,
+        6.0,
+        5.0
+      ]
+    }
+  }
+}

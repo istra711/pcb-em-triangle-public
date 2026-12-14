@@ -1,0 +1,21 @@
+Ein Prompt. Zwei Wochen. Ein 2.5D-MoM-Solver für PCBs.
+
+Meine Programmierkenntnisse reichen für so ein Projekt nicht. Also habe ich einer KI nur einen Satz gegeben: „Baue mir einen 2.5D planaren MoM-Solver.“ Zwei Wochen später stand ein Werkzeug mit GUI, 623 Tests und acht Abnahmegates.
+
+Um nicht bei Eindrücken stehen zu bleiben, habe ich drei einfache Fälle gegen Sonnet und openEMS gerechnet:
+
+• 25-mm-Mikrostreifenleitung: |S21| über 1–10 GHz innerhalb von 0,08 dB zu beiden Referenzen.
+• Notch-Filter mit 8,9-mm-Stub: Resonanz bei 4,96 GHz (MoM), 4,90 GHz (openEMS) und 5,00 GHz (Sonnet) – alle innerhalb von 2 %.
+• Dipol: 0,469 λ und 71,6 Ω im Freiraum – gegen 73 Ω aus dem Lehrbuch.
+
+Das ist kein kommerzieller Solver. Das Raster ist grob, die Impedanz weicht um 4–6 % ab, Via-Übergänge und Mehrlagen sind offene Baustellen. Aber die S-Parameter stimmen, und die KI hat ihre eigenen Fehler gefunden, dokumentiert und korrigiert.
+
+Vor einem Jahr haben wir uns auf LinkedIn darüber lustig gemacht, dass eine KI nicht einmal einen Dipol hinbekommt. Das hat sich erledigt.
+
+Was mich wirklich beeindruckt: Die KI hat nicht nur Code geschrieben, sondern sich selbst Gates, Tests und ein Fehlerprotokoll gegeben. Der menschliche Beitrag war die Idee, die Richtung – und die Entscheidung, was gut genug ist.
+
+Die Langfassung mit allen Messungen, Rohdaten und Sonnet-/openEMS-Projekten folgt in den nächsten Tagen in meinem Profil.
+
+Wie seht ihr das? Ist menschliche Kreativität unser entscheidender Vorsprung – oder wird auch dieser Unterschied irgendwann verschwinden?
+
+#RF #EMC #PCBDesign #Simulation #AI

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {
+        "h_mm": 1.651,
+        "eps_r": 4.7,
+        "tan_d": 0.02
+      }
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "grid": {
+    "cell_mm": 1.27,
+    "margin_mm": 1.0,
+    "extent_mm": [
+      0.0,
+      5.35,
+      20.32,
+      15.51
+    ]
+  },
+  "ports": [
+    {
+      "name": "P1",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 0.0,
+      "y_mm": 7.619999999999999
+    },
+    {
+      "name": "P2",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 20.32,
+      "y_mm": 7.619999999999999
+    },
+    {
+      "name": "P3",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 0.0,
+      "y_mm": 12.7
+    },
+    {
+      "name": "P4",
+      "type": "line",
+      "layer": 0,
+      "x_mm": 20.32,
+      "y_mm": 12.7
+    }
+  ],
+  "sweep": {
+    "f_hz": [
+      1000000000.0
+    ]
+  },
+  "solver": {
+    "z0": 50.0,
+    "tol": 1e-09,
+    "maxiter": 2000,
+    "n_z": 11,
+    "order": 2,
+    "horizontal": "fft",
+    "direct_max": 0,
+    "nseg": 2
+  },
+  "copper": {
+    "0": [
+      {
+        "x0_mm": 0.0,
+        "y0_mm": 6.35,
+        "x1_mm": 20.32,
+        "y1_mm": 8.89
+      },
+      {
+        "x0_mm": 0.0,
+        "y0_mm": 11.43,
+        "x1_mm": 20.32,
+        "y1_mm": 13.969999999999999
+      }
+    ]
+  }
+}

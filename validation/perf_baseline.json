@@ -1,0 +1,149 @@
+{
+  "generated": "2026-12-09T03:14:56",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 12, GenuineIntel",
+    "python": "3.11.5",
+    "numpy": "1.26.4",
+    "blas_threads": "1"
+  },
+  "argv": [
+    "tools\\bench_mom.py",
+    "--cases",
+    "line,notch,straight,straight_triangle,coupled",
+    "--out",
+    "validation\\perf_baseline.json"
+  ],
+  "cases": [
+    {
+      "case": "line",
+      "description": "25 mm microstrip line, 0.5 mm cells, 19 points",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 64.81256280001253,
+      "wall_all_s": [
+        64.81256280001253
+      ],
+      "peak_rss_mb": 58.159104,
+      "unknowns": 51,
+      "freq_points": 19,
+      "assembly_s": 1.7794131999835372,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 1.6585683999583125,
+      "solve_s": 0.030710499733686447,
+      "build_s": 3.438329099677503,
+      "residual_max": 6.217502356469052e-14,
+      "adaptive": null
+    },
+    {
+      "case": "notch",
+      "description": "open-stub notch, 0.5 mm cells, 19 points",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 124.88801560085267,
+      "wall_all_s": [
+        124.88801560085267
+      ],
+      "peak_rss_mb": 64.008192,
+      "unknowns": 69,
+      "freq_points": 19,
+      "assembly_s": 1.7935103997588158,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 4.703191500157118,
+      "solve_s": 0.07210239954292774,
+      "build_s": 6.497254300862551,
+      "residual_max": 6.207648253720665e-14,
+      "adaptive": null
+    },
+    {
+      "case": "straight",
+      "description": "20.32 mm line, 0.635 mm raster/FFT, 1 GHz",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 4.00125790014863,
+      "wall_all_s": [
+        4.00125790014863
+      ],
+      "peak_rss_mb": 67.792896,
+      "unknowns": 228,
+      "freq_points": 1,
+      "assembly_s": 2.6313033998012543,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 1.1001041000708938,
+      "solve_s": 0.2644519004970789,
+      "build_s": 3.732778599485755,
+      "residual_max": 7.79855432430738e-10,
+      "adaptive": null
+    },
+    {
+      "case": "straight_triangle",
+      "description": "20.32 mm line, triangle/RWG 0.635 mm, 1 GHz",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 5.602770899422467,
+      "wall_all_s": [
+        5.602770899422467
+      ],
+      "peak_rss_mb": 77.283328,
+      "unknowns": 356,
+      "freq_points": 1,
+      "assembly_s": 5.499361800029874,
+      "mesh_s": 0.005446699447929859,
+      "mesh_cached": false,
+      "fft_table_s": null,
+      "solve_s": 0.015474900603294373,
+      "build_s": 5.583384299650788,
+      "residual_max": 0.0,
+      "adaptive": null
+    },
+    {
+      "case": "coupled",
+      "description": "coupled pair, 0.635 mm raster/FFT, 1 GHz",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 9.502576800063252,
+      "wall_all_s": [
+        9.502576800063252
+      ],
+      "peak_rss_mb": 79.581184,
+      "unknowns": 456,
+      "freq_points": 1,
+      "assembly_s": 4.753397699445486,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 1.9419436994940042,
+      "solve_s": 2.7983115995302796,
+      "build_s": 6.696539900265634,
+      "residual_max": 9.891831305758265e-10,
+      "adaptive": null
+    }
+  ]
+}

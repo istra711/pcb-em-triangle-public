@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mom2d"
+version = "0.1.0"
+description = "2.5D planar method-of-moments EM simulator for multilayer PCBs"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+speed = ["numba>=0.58"]
+dev = ["pytest>=7"]
+gui = ["matplotlib>=3.7", "shapely>=2.0"]
+mesh = ["shapely>=2.0"]
+gmsh = ["gmsh>=4.12"]
+calibration = ["scikit-rf>=1.0"]
+
+[project.scripts]
+mom2d = "mom2d.cli:main"
+mom2d-gui = "mom2d.gui:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

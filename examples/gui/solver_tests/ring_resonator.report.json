@@ -1,0 +1,64 @@
+{
+  "cell_mm": 0.25,
+  "base_cell_mm": 0.25,
+  "fine_cell_mm": 0.25,
+  "cells": [
+    160,
+    96
+  ],
+  "base_cells": [
+    160,
+    96
+  ],
+  "extent_mm": [
+    0.0,
+    0.0,
+    40.0,
+    24.0
+  ],
+  "unknowns": 4318,
+  "layers": 1,
+  "vias": 0,
+  "ports": [
+    "P1",
+    "P2"
+  ],
+  "stack_total_mm": 0.8,
+  "eps_r": 4.4,
+  "tan_d": 0.0,
+  "horizontal": "fft",
+  "assembly_seconds": 32.65060629975051,
+  "subgrid": null,
+  "lumped": [],
+  "series": [],
+  "elapsed_s": 52.395267699845135,
+  "build_seconds": 46.291849398985505,
+  "solve_seconds": 6.10341830085963,
+  "fft_table_seconds": 7.924268499948084,
+  "toeplitz_direct": true,
+  "toeplitz_fill_seconds": 5.70160820055753,
+  "warm_start": false,
+  "freqs_hz": [
+    2800000000.0,
+    2900000000.0,
+    3000000000.0,
+    3100000000.0,
+    3200000000.0
+  ],
+  "z0": 50.0,
+  "residual": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "reciprocity": 2.7805490768458158e-15,
+  "column_power": [
+    0.9967666386262235,
+    0.9830871791458238,
+    0.926802133167118,
+    0.9977323194801615,
+    0.9991201977922765
+  ]
+}

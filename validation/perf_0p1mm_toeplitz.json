@@ -1,0 +1,48 @@
+{
+  "generated": "2026-12-10T01:17:51",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 12, GenuineIntel",
+    "python": "3.11.5",
+    "numpy": "1.26.4",
+    "blas_threads": "1"
+  },
+  "argv": [
+    "tools\\bench_mom.py",
+    "--cases",
+    "line_01_toeplitz",
+    "--save-dir",
+    "validation\\phase_toeplitz",
+    "--out",
+    "validation\\perf_0p1mm_toeplitz.json"
+  ],
+  "cases": [
+    {
+      "case": "line_01_toeplitz",
+      "description": "25 mm line, 0.1 mm raster/FFT, direct Toeplitz fill",
+      "mode": "explicit",
+      "dense": false,
+      "coarse_seed": false,
+      "method": null,
+      "repeat": 1,
+      "status": "ok",
+      "error": null,
+      "wall_s": 7.470735100097954,
+      "wall_all_s": [
+        7.470735100097954
+      ],
+      "peak_rss_mb": 558.923776,
+      "unknowns": 2255,
+      "freq_points": 1,
+      "assembly_s": 3.7706204997375607,
+      "mesh_s": null,
+      "mesh_cached": null,
+      "fft_table_s": 1.6114478996023536,
+      "solve_s": 0.7705731000751257,
+      "build_s": 6.679672700352967,
+      "residual_max": 0.0,
+      "adaptive": null,
+      "saved_s": "validation\\phase_toeplitz\\line_01_toeplitz_explicit.s2p"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "cell_mm": 2.0,
+  "cells": [
+    103,
+    8
+  ],
+  "extent_mm": [
+    7.0,
+    2.19,
+    213.0,
+    18.19
+  ],
+  "unknowns": 158,
+  "layers": 1,
+  "vias": 0,
+  "ports": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "stack_total_mm": 1.651,
+  "eps_r": 4.7,
+  "tan_d": 0.0,
+  "horizontal": "fft",
+  "lumped": [],
+  "series": [],
+  "freqs_hz": [
+    1000000000.0
+  ],
+  "z0": 50.0,
+  "residual": [
+    8.226218275095761e-10
+  ],
+  "reciprocity": 1.667736896323785e-09,
+  "column_power": [
+    1.0000133092666297
+  ]
+}

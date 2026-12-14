@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stackup": {
+    "layers": [
+      {"h_mm": 1.651, "eps_r": 4.7, "tan_d": 0.02}
+    ],
+    "top": "open",
+    "bottom": "pec"
+  },
+  "grid": {
+    "cell_mm": 0.3175,
+    "margin_mm": 0.0,
+    "extent_mm": [0.0, 0.0, 15.875, 15.875]
+  },
+  "copper": {
+    "0": [
+      {"x0_mm": 0.0, "y0_mm": 6.35, "x1_mm": 15.875, "y1_mm": 8.89},
+      {"x0_mm": 0.0, "y0_mm": 9.525, "x1_mm": 15.875, "y1_mm": 12.065},
+      {"x0_mm": 0.0, "y0_mm": 12.7, "x1_mm": 15.875, "y1_mm": 15.24}
+    ]
+  },
+  "ports": [
+    {"name": "P1", "type": "line", "layer": 0, "x_mm": 0.0, "y_mm": 7.62},
+    {"name": "P2", "type": "line", "layer": 0, "x_mm": 15.875, "y_mm": 13.97}
+  ],
+  "sweep": {"f_hz": [5e9]},
+  "solver": {
+    "z0": 50.0,
+    "mesh": "triangle",
+    "triangle_mesher": "graded",
+    "triangle_max_edge_mm": 0.635,
+    "triangle_min_angle_deg": 5.0,
+    "triangle_edge_fine_mm": 0.15,
+    "triangle_edge_width_mm": 0.3,
+    "triangle_x_fine_mm": 0.15,
+    "triangle_x_width_mm": 0.4,
+    "triangle_y_fine_mm": 0.15,
+    "triangle_y_width_mm": 0.3,
+    "triangle_open_end_shorten_mm": 0.0214
+  }
+}
