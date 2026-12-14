@@ -39,6 +39,7 @@ die GUI die Kurven beim Öffnen sofort anzeigt.
 | `stub_notch.json` | 0,25 mm | 2 | 410 | 10,2 s | Offener Stub als Notch-Filter; \|S21\|-Minimum 0,033 bei 5 GHz |
 | `patch_5ghz.json` | 0,25 mm | 1 | 5 556 | 35,1 s | Kanten-gespeiste Patch-Antenne, S11; Dip \|S11\| 0,862 bei 5,25 GHz (flach, siehe unten) |
 | `ring_resonator.json` | 0,25 mm | 2 | 4 318 | 54,0 s | Quadratischer 16 × 16 mm Ringresonator, 0,25 mm Spalt, keine Galvanik; S11 0,861 / S21 0,416 bei 3,0 GHz |
+| `ring_resonator_V2log21.json` | 0,25 mm | 2 | 4 318 | 111 s | Ringresonator mit 21 logarithmisch verteilten Frequenzpunkten über 2,8–3,2 GHz für den Vektor-Curve-Fit (21-Punkt-Sweep) |
 
 Weitere Beispiele im selben GUI-Ordner:
 

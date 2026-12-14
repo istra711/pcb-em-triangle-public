@@ -19,6 +19,7 @@ run_gui.bat examples\gui\triangle_filter_5g\triangle_filter_5g.json
 run_gui.bat examples\gui\triangle_u_gmsh\triangle_u_gmsh.json
 run_gui.bat examples\gui\solver_tests\line_50ohm_0100um.json
 run_gui.bat examples\gui\solver_tests\ring_resonator.json
+run_gui.bat examples\gui\solver_tests\ring_resonator_V2log21.json
 ```
 
 The 100 mm and 50 mm projects are regenerated with
