@@ -112,7 +112,7 @@ screenshots show the ring-resonator example from
 | Layout editor | Results viewer |
 |---|---|
 | ![Layout tab](docs/figures/gui/gui_layout.png) | ![Results tab](docs/figures/gui/gui_results.png) |
-| Copper rectangles and ports on the solver grid. Gerber and STEP outlines can be imported; rectangles can be drawn, edited and deleted. | Saved S-parameters (`ring_resonator.s2p`): dB/linear/Smith views, markers, peak/min search and curve fitting. |
+| Copper rectangles and ports on the solver grid. Gerber and STEP outlines can be imported; rectangles can be drawn, edited and deleted. | Saved S-parameters (`ring_resonator_V2log21.s2p`, 21 points) with curve fit enabled: dB/linear/Smith views, markers, peak/min search and curve fitting. |
 
 | Grid & sweep → Meshing | Calibration |
 |---|---|
