@@ -8,15 +8,14 @@ calibration.
 
 > **Public export.** This repository contains the documentation, validation
 > data, tests, tools and examples of the project — **everything except the
-> solver source folder `src/`**. The GUI, CLI and test suite therefore need the
-> `mom2d` package from the development tree or an installed build to run; the
-> results and reports in `validation/` can be inspected without it. CST and
-> HFSS project files and solver-control code are intentionally not part of this
-> repository.
+> solver source folder `src/`**. The ready-to-run Windows GUI is provided as a
+> prebuilt executable in the `release/` folder; the results and reports in
+> `validation/` can be inspected directly. CST and HFSS project files and
+> solver-control code are intentionally not part of this repository.
 
-## Download (Windows GUI)
+## Windows GUI executable
 
-A prebuilt Windows x64 GUI executable is stored in this repository:
+The prebuilt EXE is located in the **`release/` folder** of this repository:
 [`release/mom2d-gui-v0.1.1-windows-x64.exe`](release/mom2d-gui-v0.1.1-windows-x64.exe)
 (98 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
@@ -196,33 +195,14 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 |---|---|
 | [`docs/`](docs/) | Architecture Decision Records ([`docs/adr/`](docs/adr/)), Gate 7 reports (ODT/PDF, DE/EN), implementation reports, design notes, GUI manual, figures |
 | [`validation/`](validation/) | Acceptance gates (`acceptance.md`), openEMS reference data, Gate 7 raw JSON results, benchmark JSON, historical reports |
-| [`tests/`](tests/) | pytest suite (77 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
-| [`tools/`](tools/) | Validation and check scripts, benchmarks, report builders, solver-test project generators |
+| [`tests/`](tests/) | test suite sources (77 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
+| [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts |
-| [`pyproject.toml`](pyproject.toml) | Package metadata and optional dependency groups (`gui`, `dev`, `mesh`, `gmsh`, `calibration`) |
-| [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | CI test workflow (runs `pytest` on Python 3.11) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.1-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the
-documentation, validation and tooling part of the project.
-
----
-
-## Running (with the solver package available)
-
-The commands below apply to the full development tree where `src/` or an
-installed `mom2d` package is available:
-
-```powershell
-$env:PYTHONPATH = 'src'
-python -m mom2d.gui examples\gui\solver_tests\ring_resonator.json   # open an example
-python -m mom2d.cli run examples\gui\solver_tests\ring_resonator.json
-python -m pytest -q                                                # run the test suite
-python tools\check_gate7_waves.py 5e9                              # Gate 7 wave check
-python tools\check_stripline_pec.py                                # analytic PEC check
-```
-
-Install optional GUI extras with `pip install -e ".[gui,dev]"`.
+documentation, validation, tooling and prebuilt-executable part of the project.
 
 ---
 
