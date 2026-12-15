@@ -83,6 +83,11 @@ The current Gate 7 table, raw JSON results and all previous findings are in
 [`validation/acceptance.md`](validation/acceptance.md) and
 [`validation/gate7/SUMMARY.md`](validation/gate7/SUMMARY.md).
 
+Current release: **v0.1.5** (2026-12-15), with the Windows GUI speed presets,
+automatic parallel terminal-thread cap, surface-current maps and **Currents**
+tab, opt-in Tree/Loop job basis and layered top-interface far-field validation.
+See [`docs/changelog.md`](docs/changelog.md) for the release notes.
+
 ---
 
 ## What the solver can do
@@ -93,7 +98,16 @@ The current Gate 7 table, raw JSON results and all previous findings are in
 - **Numerics:** mixed-potential EFIE with rooftop basis functions and terminal
   ramps; layered Green's functions with surface-wave pole handling; Galerkin
   quadrature; dense LU oracle, FFT-accelerated operator, block-Toeplitz direct
-  solve for regular strips and GMRES.
+  solve for regular strips, GMRES and opt-in overlapping Schwarz RAS
+  preconditioning (single-plane planar blocks); opt-in charge-normalised
+  Tree/Loop vertical basis in the job solver (default: tents).
+- **Solver speed controls:** parallel frequency pools automatically cap each
+  worker to one terminal thread (sequential and single-frequency runs keep the
+  configured value, 8 by default); the GUI offers an opt-in **Fast tol (1e-6)**
+  preset for iterative GMRES (default remains `1e-9`; direct Toeplitz/BTTB/LU
+  paths ignore tolerance) and a `preconditioner` selector (`off` default,
+  `schwarz` opt-in for large irregular single-plane planar blocks; vias and
+  multi-plane blocks are refused).
 - **Components and ports:** line / gap / frill / coaxial and via ports, local
   pad ports, thin-wire and surface vias, stitching vias, series and shunt
   lumped RLC components.
@@ -106,8 +120,9 @@ The current Gate 7 table, raw JSON results and all previous findings are in
 - **GUI:** Stackup, Grid & sweep (grid, meshing, solver), Layout editor with
   Gerber/STEP-outline import, Ports, Run log, Results viewer with markers and
   curve fit, a Currents tab (surface-current maps with arrows, copper/port/via
-  overlay, dB/linear/phase, PNG/PDF and CSV export), and a 2-port TRL
-  calibration tab.
+  overlay, dB/linear/phase, PNG/PDF and CSV export), a 2-port TRL calibration
+  tab, and the Solver panel's **Fast tol (1e-6)** preset, `preconditioner`
+  selector and Toeplitz/terminal-thread controls.
 
 ![Solver slice: strip, via and layered ground with the frill port](docs/figures/report/fig02-geometry.png)
 *Solver model: a multilayer PCB is reduced to planar metal layers separated by
