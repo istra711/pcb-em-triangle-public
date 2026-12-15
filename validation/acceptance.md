@@ -4,6 +4,8 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Full suite after ADR 0014 implementation:** **719 passed in 28:09**
+  (`pytest -q`).
 - **Full suite after Gate 4/6 changes:** **714 passed in 28:15** (`pytest -q`);
   the Gate-4/6 smoke checks were repeated green (see `docs/changelog.md`).
 - **Full suite after ADR 0016 changes (earlier):** **702 passed in 26:32** (`pytest -q`).

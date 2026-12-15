@@ -2,6 +2,7 @@
 
 ## 2026-12-15 - ADR 0014 implemented: multi-dielectric vias pass gates 1-4
 
+- **Full suite after ADR 0014:** **719 passed in 28:09** (`pytest -q`).
 - **Full-stack vertical tables in `LayeredGreen`.**  For stacks with more than
   one dielectric layer, `prepare_vertical` builds per-layer `z` tables and
   `vertical_kernel`/`vertical_kernel_rho` interpolate the correct layer pair
