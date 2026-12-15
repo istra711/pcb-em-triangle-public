@@ -2,6 +2,37 @@
 
 A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
+## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
+
+- **Full suite after ADR 0016 changes:** **702 passed in 26:32** (`pytest -q`).
+- **Re-evaluation of the ADR 0016 consequences (manual checks):**
+  - **Unaffected** (no via welds, or the right-end matched-line weld is already
+    neutral: terminal `q=+1` with chain top `q=-1`):
+    `check_two_planes.py` (PASS; reciprocity 8.07e-12, mutual decays 0.4 -> 0.8 mm),
+    `check_aperture.py` (PASS; Babinet product 0.2500, resonance 0.470 lambda),
+    `check_aperture_layered.py` (PASS),
+    `check_multilayer.py` (NEXT -67.65/-67.59 dB, FEXT -68.71/-67.93 dB,
+    reciprocity 2.52e-8, residual 7.49e-10),
+    `check_msl_reference.py --freqs 1e9` (PASS; |S11| 0.0047 vs 0.0299,
+    |S21| 1.0031 vs 1.0004, dS21 +0.023 dB).
+  - **Re-measured with charge-neutral welds:**
+    `check_ground_via.py` (default neutral, stitching on boundary ramps):
+    X = **+28.076** (antipad) / **+26.958** (solid) / **+30.827** (no pour) ohm
+    at 5 GHz; antipad effect 1.118 ohm, pour effect 2.751 ohm; PASS.  The old
+    +31.001 / +29.985 / +30.827 ohm (1.016 / 0.175 ohm) values are superseded.
+    `check_pad_fixture.py`: the old pad fixture (full-rooftop pad vias) is
+    withdrawn (ADR 0016: floating 0.11 pF capacitor, ~1 % port current).  The
+    neutral fixture (`--legacy-welds` reproduces the old path) gives at 5 GHz:
+    sl |S11| 0.1486 / |S21| 0.9885, ImY +0.137 mS; msl |S11| 0.1588 /
+    |S21| 0.9861, ImY -1.304 mS.  The Y extraction still uses nominal line
+    constants (Ycheck 9-33 %); it is a port-return fixture, not a calibrated
+    pad C/L result.
+- **Gate 7 raw data:** `tools/check_gate7_waves_table.py` and
+  `tests/test_gate7_waves_data.py` reconstruct the published Gate 7 table from
+  `validation/gate7/waves/*.json` and the openEMS reference (all 8 points PASS;
+  phase agrees to 0.1 deg rounding; see `validation/gate7/waves/README.md`).
+
+
 ## Gate 0 — Contracts
 
 **Status: PASS** — 23 tests in `tests/test_contracts.py`.
@@ -94,18 +125,33 @@ preconditioner stays off by default; Gate 4 remains open.
 
 ## Gate 5 — Ports and S-parameters
 
-**Status: PARTIAL** — 9 tests in `tests/test_phase5.py`, plus the via-launched
-two-port in `tests/test_via_sparams.py` (6 tests).
+**Status: PASS (single-epsilon stack, 2026-12-15)** — 9 tests in
+`tests/test_phase5.py`, the line-port tests in `tests/test_line_port.py`, and
+the via-launched two-port in `tests/test_via_sparams.py` (6 tests).
+Multi-dielectric vias remain deferred under ADR 0014 (the vertical kernel is
+single-epsilon); they are not part of this PASS scope.
 
 | Check | Threshold | Result |
 |---|---|---|
 | Full-width port spans the strip | 4 of 4 rooftops | pass |
 | Touchstone round trip (RI, column-major) | bit-identical | pass to 1e-11 |
 | Passivity, lossless structure | <= 1.02 | pass |
-| Port-level reciprocity | < 1e-9 | 2.4% (ill-conditioned extraction) |
+| Port-level reciprocity | < 1e-9 | < 1e-9 in `tests/test_line_port.py`; **8.9e-16** on the neutral local-pad transition (2026-12-15); the old 2.4 % was the short-open Z0 extraction and is withdrawn |
 | **Microstrip Z0** | < 2% | **+1.2 %** at 8 cells/height with the transverse profile free (96.54 vs 95.4 ohm); +1.8 % on the converged 4/8 mm slope — passes, with 0.2 points of room; see the 2026-10-30 entry |
 | **Two-port S** (via launch) | see below | passivity 0.9998, reciprocity 7e-9, delay slope 0.99 of `-beta` |
 | **Open stub resonance** | < 1% | **PASS** -- job line port, 44.5 mm at 1 GHz: 0.99864 vs 1.00073 GHz (**-0.21 %**); 15 mm reactance -95.666 vs -95.989 ohm (-0.34 %), open-end extension +0.042 mm; `tools/check_open_stub.py`, 2026-11-07 |
+
+**Phase 1 update (2026-12-15).**  Charge-neutral local pad ports are now
+implemented (`mom2d.pad_fixture.line_with_local_pads(neutral_welds=True)` and
+`transition_ground_plane(neutral_welds=True, local_msl_port=True,
+local_sl_port=True)`): pad vias land on boundary ramps of the middle ground
+plane instead of full rooftops, and per-row pad vias tie the pad to the plane.
+On the 4+4-cell 1 GHz fixture the local-pad transition gives |S11| **0.0232**,
+|S21| **0.9997**, reciprocity **8.9e-16** and power **0.99992**
+(`tests/test_neutral_weld.py`).  The local ground aperture port is therefore
+represented.  The old `check_pad_fixture` Y values (0.105-0.119 pF) are
+withdrawn: the old pad carried ~1 % of the port current (ADR 0016).  The
+multi-dielectric via (ADR 0014) remains the only deferred vertical feature.
 
 ### The 3-D line Z0 is +0.6 %, and the plain-line Gate 7 passes (2026-12-12)
 

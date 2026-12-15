@@ -122,3 +122,23 @@ def test_plate_loop_is_an_inductor():
     l_nh = z.imag / (2 * math.pi * f) * 1e9
     assert z.imag > 0.0
     assert 0.8 < l_nh < 3.0
+
+
+def test_neutral_local_pad_transition_is_reciprocal_and_transmits():
+    """The local-ground pad ports work when welded charge-neutrally.
+
+    Small 4+4 cell transition at 1 GHz: the old local pads carried ~1 % of the
+    port current; with neutral pad vias on the middle-plane boundary ramps the
+    two-port is reciprocal to machine precision, passive and transparent.
+    """
+    from mom2d.ground_transition import transition_ground_plane
+
+    r = transition_ground_plane(
+        1e9, ncell_sl=4, ncell_msl=4, margin=2, order=2,
+        neutral_welds=True, local_msl_port=True, local_sl_port=True,
+        fft_direct=True)
+    s = r.s
+    assert abs(s[0, 1] - s[1, 0]) < 1e-12
+    assert abs(s[0, 0]) < 0.05
+    assert abs(s[1, 0]) > 0.99
+    assert abs(s[0, 0]) ** 2 + abs(s[1, 0]) ** 2 <= 1.001

@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-15 - Phase 0 after ADR 0016 and Phase 1 Gate 5 (neutral local pads)
+
+- **Full suite:** 702 passed in 26:32 after the ADR 0016 changes.
+- **ADR 0016 consequence re-evaluation.**
+  Unaffected: `check_two_planes.py` (PASS; reciprocity 8.07e-12),
+  `check_aperture.py` (PASS; product 0.2500, resonance 0.470 lambda),
+  `check_aperture_layered.py` (PASS), `check_multilayer.py` (NEXT/FEXT unchanged:
+  -67.65/-67.59 dB and -68.71/-67.93 dB; reciprocity 2.52e-8), and
+  `check_msl_reference.py` (the right-end matched-line weld is already neutral:
+  q_terminal=+1, q_chain_top=-1; 1 GHz PASS |S11| 0.0047 vs 0.0299, |S21|
+  1.0031 vs 1.0004, dS21 +0.023 dB).
+  Re-measured with neutral welds: `check_ground_via.py` gives X = +28.076
+  (antipad) / +26.958 (solid) / +30.827 (no pour) ohm at 5 GHz (old
+  +31.001/+29.985/+30.827 superseded); antipad effect 1.118 ohm, pour effect
+  2.751 ohm, PASS.  `check_pad_fixture.py`: old full-rooftop pad fixture is
+  withdrawn (floating ~0.11 pF capacitor); neutral fixture gives at 5 GHz
+  sl |S11| 0.1486 / |S21| 0.9885, msl 0.1588 / 0.9861 (Ycheck 9-33 % against
+  nominal line constants; port-return fixture, not a calibrated pad C/L).
+- **Gate 7 reproducibility:** `tools/check_gate7_waves_table.py` and
+  `tests/test_gate7_waves_data.py` rebuild the published Gate 7 table from
+  `validation/gate7/waves/*.json` + the openEMS reference: all 8 points PASS;
+  |S11| and dS21 match to the published digits, phase to 0.1 deg rounding.
+- **Phase 1 — Gate 5 PASS (single-epsilon stack).**  `pad_fixture.py` and
+  `transition_ground_plane.py` support charge-neutral local pad ports
+  (`neutral_welds=True` with `local_msl_port` / `local_sl_port`): pad vias weld
+  to boundary ramps of the middle ground and per-row pad vias tie the pad to
+  the plane.  The 4+4-cell 1 GHz transition gives |S11| 0.0232, |S21| 0.9997,
+  reciprocity 8.9e-16, power 0.99992.  Gate 5 port-level reciprocity row is
+  now `< 1e-9` (the old 2.4 % was the short-open Z0 extraction, withdrawn);
+  the local ground aperture port is representable.  Multi-dielectric vias stay
+  deferred under ADR 0014.
+- **New:** `tools/check_gate7_waves_table.py`,
+  `tests/test_gate7_waves_data.py`, `validation/gate7/waves/README.md`,
+  neutral pad ports + test in `tests/test_neutral_weld.py`.
+
 ## 2026-12-14 - Gate 7 PASS 1-10 GHz: charge-neutral via welds (ADR 0016)
 
 - **Root cause: the welds were not charge-neutral.**  A weld column

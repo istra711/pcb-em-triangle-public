@@ -99,3 +99,21 @@ See `validation/acceptance.md`, Gate 7, and `validation/gate7/waves/`.
   zero-potential reference.  A port with a proper return (or the wave
   extraction) is needed wherever the reference is not the bottom PEC.
 * `Z_SEGMENT_SIGN` stays +1; the orientation is carried by the weld weight.
+
+## Follow-up (2026-12-15)
+
+* **Unaffected:** `check_two_planes`, `check_aperture`,
+  `check_aperture_layered`, `check_multilayer`, and `check_msl_reference`
+  (the right-end matched-line weld is already neutral: `q_terminal = +1` and
+  `q_chain_top = -1`; 1 GHz PASS).
+* **Re-measured:** `check_ground_via.py` now uses neutral stitching welds on
+  the layer-1 boundary ramps: X = +28.076 / +26.958 / +30.827 ohm at 5 GHz
+  (antipad / solid / no pour; old +31.001 / +29.985 / +30.827 superseded).
+  `check_pad_fixture.py` uses neutral pad/stitch welds by default; the old
+  full-rooftop pad fixture is withdrawn (`--legacy-welds` reproduces it).
+* **Phase 1:** neutral local pad ports are enabled in
+  `transition_ground_plane(neutral_welds=True, local_msl_port=True,
+  local_sl_port=True)` and `pad_fixture.line_with_local_pads(neutral_welds=True)`;
+  the 4+4-cell 1 GHz transition gives |S11| 0.0232, |S21| 0.9997,
+  reciprocity 8.9e-16, power 0.99992.  Gate 5 is PASS for the single-epsilon
+  stack; multi-dielectric vias stay deferred (ADR 0014).

@@ -68,12 +68,16 @@ def main(argv=None) -> int:
     ap.add_argument("--no-stitch", dest="no_stitch", action="store_true",
                     help="leave the pour floating (the control that shows why "
                          "stitching matters)")
+    ap.add_argument("--legacy-welds", action="store_true",
+                    help="old non-neutral welds (stitching vias on full "
+                         "rooftops; reproduces the pre-ADR-0016 numbers)")
     args = ap.parse_args(argv)
 
     common = dict(cell=args.cell, ncell=args.ncell, nrows=args.nrows,
                   margin=args.margin, xmargin=args.xmargin, d1=args.d1,
                   d2=args.d2, nseg=args.nseg, order=args.order,
-                  stitch=() if args.no_stitch else ((1, 0), (-1, 0)))
+                  stitch=() if args.no_stitch else ((1, 0), (-1, 0)),
+                  neutral_welds=not args.legacy_welds)
 
     print(f"3 copper levels: L1 at 0, L2 pour at {args.d1*1e3:.3f} mm, "
           f"L3 ground at {(args.d1+args.d2)*1e3:.3f} mm")
@@ -85,6 +89,9 @@ def main(argv=None) -> int:
     print("        measured 0.11 ohm of antipad effect vs 1.01 ohm stitched.")
     print("NOTE 2: d1 = one cell here, so the microstrip over the pour is NOT")
     print("        resolved and the absolute Z_in is not a board result.")
+    print("NOTE 3: welds are charge-neutral by default (ADR 0016); the layer-1")
+    print("        pour is stitched on its boundary ramps.  --legacy-welds")
+    print("        reproduces the old full-rooftop stitching.")
     print()
 
     results = {}

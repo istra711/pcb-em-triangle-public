@@ -67,7 +67,7 @@ commercial EDA product.
 | 2 | Free-space full wave (Sommerfeld, dipole) | **PASS** |
 | 3 | Layered Green's function kernel | **PASS** (complex images dropped) |
 | 4 | FFT acceleration | **PARTIAL** — FFT matvec matches dense to **8e-16**; preconditioner open |
-| 5 | Ports and S-parameters | **PARTIAL** — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; local ground aperture still open |
+| 5 | Ports and S-parameters | **PASS (single-epsilon stack)** — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports (2026-12-15); multi-dielectric via deferred (ADR 0014) |
 | 6 | Loss and radiation | **PARTIAL** — dielectric loss ratio **0.951**, copper **0.993**; radiation only partly exercised |
 | 7 | End-to-end stripline → via → microstrip | **PASS at 1–10 GHz** against the openEMS reference (ADR 0016, 2026-12-14) |
 

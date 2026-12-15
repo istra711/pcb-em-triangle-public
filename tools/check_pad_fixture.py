@@ -6,6 +6,11 @@ with the line ABCD known, the measured ABCD gives the shunt admittance
 
     Y = (A - a) / b = (D - d) / b.
 
+Since ADR 0016 the pads are welded charge-neutrally by default (the pad via
+lands on a boundary ramp of the middle ground; the old full-rooftop pad weld
+carried a net charge and carried only ~1 % of the port current).
+``--legacy-welds`` reproduces the old fixture.
+
 Run at the Gate-7 frequencies for both the stripline and the microstrip:
 
     $env:PYTHONPATH='src'
@@ -42,6 +47,8 @@ def main(argv=None) -> int:
                     default=["sl", "msl"])
     ap.add_argument("--ncell", type=int, default=20)
     ap.add_argument("--cell-mm", type=float, default=0.25)
+    ap.add_argument("--legacy-welds", action="store_true",
+                    help="old non-neutral pad welds (pre-ADR-0016)")
     args = ap.parse_args(argv)
 
     print(f"{'kind':>4} {'f/GHz':>6} {'|S11|':>8} {'|S21|':>8} "
@@ -52,7 +59,8 @@ def main(argv=None) -> int:
         for f in args.freqs:
             r = line_with_local_pads(
                 f, kind=kind, ncell=args.ncell,
-                cell=args.cell_mm * 1e-3)
+                cell=args.cell_mm * 1e-3,
+                neutral_welds=not args.legacy_welds)
             s = np.asarray(r["s"], dtype=complex)
             t = s_to_abcd(s, 50.0)
             beta = 2.0 * np.pi * f * np.sqrt(ee) / C0
