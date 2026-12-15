@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-15 - Free-space far-field and radiated power in `postprocess.py`
+
+- Replaced the `far_field` and `radiated_power` stubs with the free-space
+  horizontal-rooftop radiation integral.  The rooftop cell moments are
+  evaluated analytically (separable rect/linear-ramp phase integrals, stable at
+  `k -> 0`), the far field is projected transverse and returned in Cartesian
+  components at 1 m; `radiated_power` integrates the Poynting flux over the
+  upper hemisphere (`hemisphere=True`, default) or the full sphere.
+- Scope: free-space planar currents at `z = 0`; layered-substrate/PEC-ground
+  far-field evaluation is not part of this post-processing vector.
+  `conductor_loss`/`dielectric_loss` remain stubs.
+- Validation (`tests/test_postprocess.py` 3 tests, `tools/check_far_field.py`,
+  `validation/gate6/far_field.json`): short x-rooftop radiated power matches
+  the analytic electric-dipole formula to **0.999933**; hemisphere/full
+  **0.500014**; null/broadside field **6.1e-17**; far field matches an
+  independent direct surface quadrature to <2e-5 relative.
+
 ## 2026-12-15 - Release v0.1.2: slim Windows GUI EXE
 
 - Version bumped to **0.1.2** in `pyproject.toml` and `src/mom2d/__init__.py`.

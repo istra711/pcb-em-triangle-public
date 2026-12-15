@@ -1,0 +1,18 @@
+{
+  "generated": "2026-12-15T14:32:38",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.5",
+    "numpy": "1.26.4"
+  },
+  "cell_mm": 1.0,
+  "frequency_hz": 1000000000.0,
+  "moment_A_m": 1e-06,
+  "analytic_power_W": 4.3895275493507615e-09,
+  "full_sphere_power_W": 4.38923186538084e-09,
+  "hemisphere_power_W": 2.194678612089027e-09,
+  "ratio_to_analytic": 0.9999326387711213,
+  "hemisphere_to_full": 0.5000142802660077,
+  "null_to_broadside": 6.123009859754899e-17,
+  "pass": true
+}

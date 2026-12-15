@@ -203,7 +203,9 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   1/2/5/10 GHz for `tan_d` = 0.01/0.02/0.04 (ratio 1.000, 16/16 PASS);
   dielectric + copper attenuation is 0.984 / 0.986 / 0.980 / 0.933 of
   `alpha_d + R_s/(2 Z0 w)` at 1/2/5/10 GHz; raised dipole resistance above
-  PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`.
+  PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`;
+  free-space far-field/radiated-power matches the analytic short dipole to
+  **0.999933** and hemisphere/full **0.500014**.
 - **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
   reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
   2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,
