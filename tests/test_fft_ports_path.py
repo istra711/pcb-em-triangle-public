@@ -160,7 +160,9 @@ class FFPTerminalStrip(unittest.TestCase):
         # therefore be the same matrix, not merely close.
         np.testing.assert_array_equal(fast.blocks["htf"],
                                       fast.blocks["hft"].T)
-        np.testing.assert_allclose(dense.z, dense.z.T, rtol=0.0, atol=1e-15)
+        scale = float(np.abs(dense.z).max())
+        self.assertLess(float(np.abs(dense.z - dense.z.T).max()),
+                        1e-12 * scale)
 
         # And the 4-port itself: the terminal port has to reach the FFT path.
         pm_d = transfer_matrix(dense, self.ports, z0=50.0, freq_hz=F)

@@ -15,7 +15,7 @@ from mom2d.basis import RooftopSpace  # noqa: E402
 from mom2d.geometry import BBox, CellSet, GridSpec  # noqa: E402
 from mom2d.greens.free_space import FreeSpaceGreen  # noqa: E402
 from mom2d.greens.layered import LayeredGreen  # noqa: E402
-from mom2d.postprocess import (C0, ETA0, MU0, far_field,  # noqa: E402
+from mom2d.postprocess import (C0, ETA0, MU0, _trapz, far_field,  # noqa: E402
                                 radiated_power)
 from mom2d.stackup import Layer, Stackup  # noqa: E402
 
@@ -154,8 +154,8 @@ def test_layered_pec_image_factor_and_radiated_power():
         tt, pp = np.meshgrid(thq, phq, indexing="ij")
         weight = (1.0 - (np.sin(tt) * np.cos(pp)) ** 2) * np.sin(tt)
         img = np.abs(1.0 - np.exp(-2j * k * h * np.cos(tt))) ** 2
-        ref = (np.trapz(np.trapz(weight * img, phq, axis=1), thq, axis=0)
-               / np.trapz(np.trapz(weight, phq, axis=1), thq, axis=0))
+        ref = (_trapz(_trapz(weight * img, phq, axis=1), thq, axis=0)
+               / _trapz(_trapz(weight, phq, axis=1), thq, axis=0))
         assert P / P_free == pytest.approx(ref, rel=1e-3)
         # A PEC bottom has no lower half-space field.
         assert radiated_power(cur, space, f, green=green,

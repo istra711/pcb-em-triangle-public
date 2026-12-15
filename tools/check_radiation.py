@@ -44,6 +44,7 @@ from mom2d.geometry import BBox, GridSpec, rasterize, rect
 from mom2d.greens.free_space import FreeSpaceGreen
 from mom2d.greens.layered import LayeredGreen
 from mom2d.ports import DeltaGapPort, PortSpec, find_rooftop
+from mom2d.postprocess import _trapz
 from mom2d.stackup import Layer, Stackup
 
 C0 = 299792458.0
@@ -95,10 +96,10 @@ def image_dipole_factor(h_over_lambda: float, n_theta: int = 241,
     pattern[away] = (np.cos(0.5 * np.pi * cos_gamma[away])
                      / sin_gamma[away]) ** 2
     weight = pattern * np.sin(tt)
-    den = np.trapz(np.trapz(weight, phi, axis=1), theta, axis=0)
+    den = _trapz(_trapz(weight, phi, axis=1), theta, axis=0)
     kh = 2.0 * np.pi * h_over_lambda
     array = np.sin(kh * np.cos(tt)) ** 2
-    num = np.trapz(np.trapz(weight * array, phi, axis=1), theta, axis=0)
+    num = _trapz(_trapz(weight * array, phi, axis=1), theta, axis=0)
     return float(2.0 * num / den)
 
 

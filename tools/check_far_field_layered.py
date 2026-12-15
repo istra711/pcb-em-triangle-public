@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from mom2d.basis import RooftopSpace  # noqa: E402
 from mom2d.geometry import BBox, CellSet, GridSpec  # noqa: E402
 from mom2d.greens.layered import LayeredGreen  # noqa: E402
-from mom2d.postprocess import (C0, ETA0, MU0, far_field,  # noqa: E402
+from mom2d.postprocess import (C0, ETA0, MU0, _trapz, far_field,  # noqa: E402
                                 radiated_power)
 from mom2d.stackup import Layer, Stackup  # noqa: E402
 
@@ -88,8 +88,8 @@ def main(argv=None) -> int:
         weight = (1.0 - (np.sin(TT) * np.cos(PP)) ** 2) * np.sin(TT)
         img = np.abs(1.0 - np.exp(-2j * k * h * np.cos(TT))) ** 2
         ref = float(
-            np.trapz(np.trapz(weight * img, phq, axis=1), thq, axis=0)
-            / np.trapz(np.trapz(weight, phq, axis=1), thq, axis=0))
+            _trapz(_trapz(weight * img, phq, axis=1), thq, axis=0)
+            / _trapz(_trapz(weight, phq, axis=1), thq, axis=0))
         pec_cases[f"{frac:g}lambda"] = {
             "height_m": h,
             "pattern_max_abs_diff": e_abs,
