@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-15 - Layered-substrate far field and radiated power
+
+- `far_field` and `radiated_power` in `src/mom2d/postprocess.py` accept an
+  optional `green=LayeredGreen` (or `stackup=...`, which builds an
+  open-top/PEC-bottom stack).  For horizontal currents on the top interface
+  (layer 0, `z=0`) the free-space-like base field is decomposed into TE/TM
+  polarization and multiplied by `1 + R_TE(theta)` / `1 + R_TM(theta)`, using
+  the stack input admittance seen from the open top half-space at
+  `k_rho = k_top sin(theta)`.  This covers PEC image theory and grounded
+  dielectric slabs; `radiated_power` integrates the space-wave Poynting flux
+  over the top half-space with the top-medium impedance (PEC bottom allows the
+  full-sphere flag identically; non-PEC bottom refuses it).
+- Scope/limits: top-interface currents only (buried sources raise
+  `NotImplementedError`), top half-space requires `green.top="open"`, and the
+  layered result is the space-wave field above the substrate -- guided
+  surface-wave power is not included.  `conductor_loss`/`dielectric_loss`
+  remain stubs.
+- Validation (`tests/test_postprocess.py`, **7 passed**;
+  `tools/check_far_field_layered.py`;
+  `validation/gate6/far_field_layered.json`): open homogeneous air matches
+  free space to **3.6e-16**; PEC image at `lambda/4` / `lambda/2` pattern rel
+  diff **1.5e-15 / 3.0e-15**, power ratio **2.303966 / 1.924018** vs analytic
+  quadrature **2.303963 / 1.924010** (+1.5e-6 / +4.2e-6); grounded RO4350B
+  slab (1.6 mm, `eps_r=4.4`, 2 GHz) broadside `E/E_free` matches analytic
+  `1+R` to **2.8e-17** (`P_slab=1.2076e-10 W` vs free `8.7779e-9 W`).
+
 ## 2026-12-15 - Tree/loop vertical basis wired through the job solver
 
 - `assemble_block` accepts `vertical_basis="tree_loop"` (default `"tent"`),

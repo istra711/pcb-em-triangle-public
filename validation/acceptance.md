@@ -4,6 +4,19 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Layered far-field (2026-12-15):** `far_field` / `radiated_power` accept
+  `green=LayeredGreen` or `stackup=...` for top-interface (`layer 0, z=0`)
+  horizontal currents, applying the TE/TM reflection factors `1 + R` from the
+  stack input admittance.  Validation (`tests/test_postprocess.py` 7 tests,
+  `tools/check_far_field_layered.py`, `validation/gate6/far_field_layered.json`):
+  open homogeneous air matches free space to **3.6e-16**; PEC image at
+  `lambda/4` / `lambda/2` pattern rel diff **1.5e-15 / 3.0e-15**, power ratio
+  `2.303966` / `1.924018` vs analytic quadrature `2.303963` / `1.924010`
+  (+1.5e-6 / +4.2e-6); grounded RO4350B slab (1.6 mm, `eps_r=4.4`, 2 GHz)
+  broadside `E/E_free` matches analytic `1+R` to **2.8e-17**.  Scope:
+  buried-layer sources raise `NotImplementedError`; layered `radiated_power`
+  is space-wave power in the open top half-space (guided surface-wave power
+  not included); full-sphere with non-PEC bottom is refused.
 - **Full suite after free-space far-field:** **722 passed in 29:20**
   (`pytest -q`, 2026-12-15).
 - **Full suite after ADR 0014 implementation:** **719 passed in 28:09**
@@ -1029,11 +1042,18 @@ cos theta)>`, averaged over elevation and azimuth with the dipole pattern
 (1.171 at `lambda/4`, 0.945 at `lambda/2`; `image_dipole_factor` in
 `tools/check_radiation.py`).  Both raised cases PASS within 10 %.  This gates
 input radiation resistance at resonance.  The free-space far-field /
-`radiated_power` extractor in `postprocess.py` is now implemented and validated
+`radiated_power` extractor in `postprocess.py` is implemented and validated
 against the analytic short-dipole power (ratio **0.999933**, hemisphere/full
 **0.500014**, null/broadside **6.1e-17**; `tools/check_far_field.py`,
-`validation/gate6/far_field.json`); layered-substrate far-field evaluation
-remains future work.
+`validation/gate6/far_field.json`).  The layered path (`green=LayeredGreen` or
+`stackup=...`) applies TE/TM reflection factors from the stack input admittance:
+PEC image pattern rel diff **1.5e-15/3.0e-15** and power-ratio error
+**1.5e-6/4.2e-6** at `lambda/4`/`lambda/2`, grounded RO4350B slab broadside
+analytic `1+R` diff **2.8e-17**, open homogeneous air **3.6e-16**
+(`tools/check_far_field_layered.py`, `validation/gate6/far_field_layered.json`).
+Layered support is top-interface only (buried sources raise) and its
+`radiated_power` is space-wave power in the open top half-space, excluding
+guided surface waves.
 
 `tests/test_gate6.py` covers `gamma_from_profile`, the factor-2 copper
 formula, the dielectric reference and the image-theory integral.

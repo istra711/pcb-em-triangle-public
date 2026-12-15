@@ -1,0 +1,58 @@
+{
+  "generated": "2026-12-15T16:03:05",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.5",
+    "numpy": "1.26.4"
+  },
+  "frequency_hz": 1000000000.0,
+  "cell_mm": 1.0,
+  "homogeneous_open": {
+    "E_max_rel_diff_vs_free": 3.557335856045684e-16,
+    "P_rel_diff_vs_free": 0.0,
+    "P_air_W": 2.194678612089027e-09,
+    "P_free_upper_W": 2.194678612089027e-09
+  },
+  "pec_image": {
+    "0.25lambda": {
+      "height_m": 0.0749481145,
+      "pattern_max_abs_diff": 1.940426587757867e-18,
+      "pattern_max_rel_diff": 1.54414241574302e-15,
+      "power_ratio_to_free_upper": 2.3039660117358505,
+      "power_ratio_quadrature_ref": 2.3039625418592045,
+      "power_ratio_rel_error": 1.506047335064764e-06
+    },
+    "0.5lambda": {
+      "height_m": 0.149896229,
+      "pattern_max_abs_diff": 3.798190940496083e-18,
+      "pattern_max_rel_diff": 3.022633940305034e-15,
+      "power_ratio_to_free_upper": 1.924018337559212,
+      "power_ratio_quadrature_ref": 1.9240102569698612,
+      "power_ratio_rel_error": 4.199868125276396e-06
+    }
+  },
+  "slab": {
+    "frequency_hz": 2000000000.0,
+    "thickness_m": 0.0016,
+    "eps_r": 4.4,
+    "E_over_E_free": [
+      0.009074652363093575,
+      0.13441337511823703
+    ],
+    "one_plus_R_analytic": [
+      0.009074652363093572,
+      0.134413375118237
+    ],
+    "abs_diff": 2.797157557069881e-17,
+    "P_slab_W": 1.2075534796417396e-10,
+    "P_free_upper_W": 8.777943262248765e-09
+  },
+  "gates": {
+    "homogeneous_open_matches_free_space": true,
+    "pec_image_pattern": true,
+    "pec_image_power": true,
+    "slab_broadside_reflection": true,
+    "slab_power_positive_finite": true
+  },
+  "pass": true
+}

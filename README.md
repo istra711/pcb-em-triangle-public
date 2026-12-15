@@ -206,7 +206,12 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   `alpha_d + R_s/(2 Z0 w)` at 1/2/5/10 GHz; raised dipole resistance above
   PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`;
   free-space far-field/radiated-power matches the analytic short dipole to
-  **0.999933** and hemisphere/full **0.500014**.
+  **0.999933** and hemisphere/full **0.500014**; layered far-field
+  (`green=LayeredGreen`/`stackup`, top interface): PEC image pattern rel diff
+  **1.5e-15/3.0e-15** and power-ratio error **1.5e-6/4.2e-6**, grounded
+  RO4350B slab broadside analytic `1+R` diff **2.8e-17**, open homogeneous air
+  **3.6e-16**; buried sources refused and guided surface-wave power not
+  included.
 - **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
   reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
   2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,
