@@ -2,6 +2,9 @@
 
 ## 2026-12-15 - Layered-substrate far field and radiated power
 
+- **Full suite after tree/loop job wiring and layered far-field:** **731 passed
+  in 31:07** (`pytest -q`, 2026-12-15; 722 before the tree/loop job wiring and
+  layered far-field additions).
 - `far_field` and `radiated_power` in `src/mom2d/postprocess.py` accept an
   optional `green=LayeredGreen` (or `stackup=...`, which builds an
   open-top/PEC-bottom stack).  For horizontal currents on the top interface

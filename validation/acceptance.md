@@ -4,6 +4,9 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Full suite after tree/loop job wiring and layered far-field:** **731 passed
+  in 31:07** (`pytest -q`, 2026-12-15; 722 before the tree/loop job wiring and
+  layered far-field additions).
 - **Layered far-field (2026-12-15):** `far_field` / `radiated_power` accept
   `green=LayeredGreen` or `stackup=...` for top-interface (`layer 0, z=0`)
   horizontal currents, applying the TE/TM reflection factors `1 + R` from the
