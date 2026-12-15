@@ -31,6 +31,13 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   `tests/test_gate7_waves_data.py` reconstruct the published Gate 7 table from
   `validation/gate7/waves/*.json` and the openEMS reference (all 8 points PASS;
   phase agrees to 0.1 deg rounding; see `validation/gate7/waves/README.md`).
+- **Gate 4 closure (2026-12-15):** mask-aware overlapping Schwarz RAS
+  (`src/mom2d/schwarz.py`, `solver.preconditioner="schwarz"`) on the irregular
+  stub-notch benchmark (3496 unknowns, 1 GHz): plain GMRES did not converge in
+  600 iterations (residual 0.148) -> **39 iterations** to 1e-6 (residual
+  8.02e-7), **>= 15.4x fewer iterations**, PASS; full-plane circulant and
+  near-field band remain rejected negative results.  See Gate 4 and
+  `validation/gate4/schwarz_benchmark.json`.
 
 
 ## Gate 0 — Contracts
@@ -97,7 +104,9 @@ for a general stackup yet; FR-4 results are plausible, not certified.
 
 ## Gate 4 — FFT acceleration
 
-**Status: PARTIAL** — 6 tests in `tests/test_phase4.py`.
+**Status: PASS (2026-12-15)** — 6 tests in `tests/test_phase4.py`, 5 in
+`tests/test_schwarz.py`; benchmark data in
+`validation/gate4/schwarz_benchmark.json`.
 
 | Check | Threshold | Measured |
 |---|---|---|
@@ -106,22 +115,58 @@ for a general stackup yet; FR-4 results are plausible, not certified.
 | Padding invariance (circular embedding) | stable | 1e-12 |
 | Scalability, one matvec | < 2 s | 12 ms at ~20k unknowns |
 | Krylov convergence | < 1e-4 in < 300 iters | converges |
-| **Preconditioner benefit** | **>= 2x fewer iterations** | **OPEN: 268 -> 384 on the 0.5 mm surface transition (2026-12-12)** |
+| **Preconditioner benefit** | **>= 2x fewer iterations** | **>= 15.4x fewer (capped)**: irregular stub-notch benchmark, 3496 unknowns, 1 GHz: plain GMRES not converged at 600 iters (residual 0.148, 47.66 s) vs Schwarz RAS 39 iters to 1e-6 (residual 8.02e-7, 3.23 s), 18 patches, build 1.20 s — **PASS** (`tools/check_gate4_preconditioner.py`) |
 
-The 3x3 near-field band does not help: the long-range 1/R coupling is not small,
-so the banded inverse over-corrects. A circulant preconditioner is the textbook
-candidate and is the next thing to try. This item is left open rather than
-tuned into looking solved.
+**Preconditioner resolution (2026-12-15).**  The earlier acceptance text listed
+a circulant preconditioner as the untried candidate; the performance report had
+already measured the full-plane circulant inverse from the FFT symbol and
+rejected it (`validation/mesh_bench/circulant_probe.py`: **1153 → 1265**
+iterations, 9.2 → 12.5 s on the 25 mm line, 0.1 mm cells).  The reason is now
+explicit in the gate: the metal mask occupies only a few rows of the padded
+FFT grid, so `R T^-1 R^T` does not approximate the masked inverse
+`(R T R^T)^-1`.  The near-field band also remains rejected (negative result
+below).  The gate is closed with a **mask-aware overlapping Schwarz RAS**
+preconditioner (`src/mom2d/schwarz.py`, `SchwarzPreconditioner`):
 
-**Multi-plane near-field matrix (2026-12-12).**  `near_field_matrix` now
-supports the `(z_i, z_j)` layer pairs (`layer_z` argument), and
-`solver.preconditioner = "near"` builds the sparse
+* Partition the actual metal mask into 48-cell spatial tiles with 10-cell
+  overlap (adaptive recursion if a patch would exceed 1200 unknowns).  Each
+  patch matrix is the exact principal submatrix of the single-plane masked
+  Toeplitz operator, assembled vectorised from the offset tables and LU-factored
+  once; additive Schwarz with restricted (RAS) weights writes each unknown's
+  correction back only from its core tile.
+* **Benchmark geometry:** 40 mm x 0.4 mm microstrip with a 10 mm open stub at
+  x = 15 mm (irregular mask), 0.1 mm cells, 0.8 mm substrate, `eps_r = 4.4`,
+  1 GHz, grid 440 x 201, **N = 3496**, deterministic complex RHS (seed 3),
+  GMRES restart 200, tol 1e-6, maxiter 600.
+  - none: 600 iterations (capped, **not converged**), residual **1.48e-1**,
+    47.66 s.
+  - Schwarz RAS: **39 iterations**, residual **8.02e-7**, 3.23 s; 18 patches
+    (sizes 122..578), build 1.20 s; tables 19.54 s, matvec 79.1 ms.
+  - Iteration reduction **>= 15.4x** (plain did not converge within the 600
+    cap; any converged plain solve needs > 600 iterations), PASS.  Full JSON:
+    `validation/gate4/schwarz_benchmark.json`.
+* **Integration and tests:** `FFTPortSolver` / `fft_solver(schwarz_precond=True)`
+  and job option `solver.preconditioner = "schwarz"` (keys `schwarz_tile`,
+  `schwarz_overlap`, `schwarz_max_patch`).  On the planar port fixture
+  (113 unknowns, irregular stub) this reduces **86 → 16** GMRES iterations and
+  matches the dense S-matrix to **3e-11**.  `tests/test_schwarz.py` covers the
+  exact single-patch inverse, multi-plane refusal, planar terminal-strip
+  inverse, port-solve iteration reduction/S agreement, and the job option.
+  Scope: single-plane planar blocks (no vertical vias / welded merges);
+  multi-plane or via blocks keep the near preconditioner or dense fallback, and
+  an unsupported Schwarz request raises rather than silently degrading.
+
+**Historical negative result — multi-plane near-field matrix (2026-12-12).**
+`near_field_matrix` supports the `(z_i, z_j)` layer pairs (`layer_z` argument),
+and `solver.preconditioner = "near"` builds the sparse
 `T^H D [[A_near, cross^T], [cross, vv]] D T` and uses it in GMRES.  It is
 consistent (the 0.5 mm transition gives the same S at residual 9.5e-10), but it
-is **worse per iteration**: 268 -> 384 on that job.  On the 30 mm reference
+is **worse per iteration**: 268 → 384 on that job.  On the 30 mm reference
 geometry at 5 GHz the residual at the 2000-iteration cap improves from 2.2e-4
-to 4.3e-5, but the convergence rate is still far from 1e-9 (1298 s).  The
-preconditioner stays off by default; Gate 4 remains open.
+to 4.3e-5, but the convergence rate is still far from 1e-9 (1298 s).  On the
+irregular stub layout it diverged (2000 iterations, residual 1.6e-1..4.3).  The
+near preconditioner stays off by default; Gate 4 is closed by the mask-aware
+Schwarz path above for planar blocks.
 
 ## Gate 5 — Ports and S-parameters
 

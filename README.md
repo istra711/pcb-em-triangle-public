@@ -66,7 +66,7 @@ commercial EDA product.
 | 1 | Discretisation and rooftop geometry | **PASS** |
 | 2 | Free-space full wave (Sommerfeld, dipole) | **PASS** |
 | 3 | Layered Green's function kernel | **PASS** (complex images dropped) |
-| 4 | FFT acceleration | **PARTIAL** — FFT matvec matches dense to **8e-16**; preconditioner open |
+| 4 | FFT acceleration | **PASS** (2026-12-15) — FFT matvec matches dense to **8e-16**; mask-aware overlapping Schwarz RAS preconditioner: irregular 3496-unknown benchmark, plain GMRES not converged in 600 iterations → **39 iterations** (residual 8.0e-7), **≥15.4× fewer** |
 | 5 | Ports and S-parameters | **PASS (single-epsilon stack)** — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports (2026-12-15); multi-dielectric via deferred (ADR 0014) |
 | 6 | Loss and radiation | **PASS** (2026-12-15) — dielectric band/`tan_d` ratios **1.000**; dielectric + copper **0.933–0.986** over 1–10 GHz; raised dipoles above PEC within 10 % of image theory (−5.0 % / +7.7 %) |
 | 7 | End-to-end stripline → via → microstrip | **PASS at 1–10 GHz** against the openEMS reference (ADR 0016, 2026-12-14) |
@@ -190,6 +190,12 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   `eps_eff = 3.6619`; the microstrip line gives about 2.78.
 - **FFT vs. dense:** the FFT operator agrees with the dense reference to
   `1e-15` on the transition and `1e-12` on the finite-ground fixture.
+- **Gate 4 preconditioner:** mask-aware overlapping Schwarz RAS reduces the
+  irregular stub-notch benchmark (40 mm line + 10 mm open stub, 3496 unknowns,
+  1 GHz) from not converged in 600 GMRES iterations (residual 0.148 on a
+  deterministic complex RHS) to **39 iterations** (residual 8.0e-7, 3.23 s plus
+  1.20 s patch build for 18 patches), i.e. **≥15.4× fewer iterations**; full-plane
+  circulant and near-field band remain measured negative results.
 - **Gate 5/6 numbers:** microstrip `Z0` is +0.6 % against Hammerstad at
   0.125 mm / 4 rows; dielectric attenuation matches exact `alpha_d` at
   1/2/5/10 GHz for `tan_d` = 0.01/0.02/0.04 (ratio 1.000, 16/16 PASS);

@@ -52,7 +52,7 @@ wrong, with the consequence noted.
 | D3 | Gate criteria can be written before implementation and will hold | effort is spent on the wrong proof | **falsified** — the microstrip-Z0 gate was physically unachievable at its phase |
 | D4 | The dense reference stays feasible as a test oracle | gate tests become too slow to run often | **falsified in degree** — 66 s at N=110, 281 s at N=256, so N was cut and the suite now takes ~128 s |
 | D5 | Offset-table construction is a one-off cost, amortised over frequencies | the tool is unusable interactively | open — measured 146 s for a 100x100 grid, not yet amortised over a sweep |
-| D6 | A 2x iteration reduction from a preconditioner is achievable | Gate 4 stays open | **falsified for the near-field band**: 116 -> 236 iterations. Circulant is the untried candidate |
+| D6 | A 2x iteration reduction from a preconditioner is achievable | Gate 4 stays open | **measured 2026-12-15**: near-field band false (116 -> 236), full-plane circulant false (1153 -> 1265), **mask-aware overlapping Schwarz RAS true**: irregular stub-notch benchmark (3496 unknowns) plain GMRES not converged in 600 iterations -> 39 iterations (>=15.4x fewer). Gate 4 PASS; limited to single-plane planar blocks. |
 | D7 | 20k unknowns represents a real board | the target is wrong in either direction | open — plausible for 100x100 mm at 10 GHz |
 | D8 | Complex images are needed for the spatial kernel | a whole phase item is unnecessary | **revised** — dropped after measuring 4000 spectral evaluations per point; the FFT path never uses them |
 
@@ -85,7 +85,7 @@ wrong, with the consequence noted.
 | C1 delta-gap for lines | A phase-2 criterion was unachievable; the gate was rewritten and Z0 moved to phase 5 |
 | D2/D3 gates written up front | Rework in two phases; the acceptance file needed a documented scope correction |
 | D4 dense oracle feasible | Gate 4's N=2000 comparison was cut to N=49; the suite is now the slowest part of the project |
-| D6 preconditioner benefit | Gate 4 is partial and stays so until a circulant preconditioner is tried |
+| D6 preconditioner benefit | Near-field band and full-plane circulant failed; mask-aware Schwarz RAS closed Gate 4 (>=15.4x fewer iterations on the irregular 3496-unknown benchmark) |
 | D8 complex images needed | A phase-3 deliverable was removed after measuring its cost, not before planning it |
 | F1/F2 persistence and VCS | The entire tree was lost and rebuilt by hand; the other 60-odd projects are still not recovered |
 

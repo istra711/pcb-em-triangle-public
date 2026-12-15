@@ -1,0 +1,53 @@
+{
+  "generated": "2026-12-15T08:59:33",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.5",
+    "numpy": "1.26.4"
+  },
+  "benchmark": {
+    "description": "40 mm x 0.4 mm microstrip with 10 mm open stub at x=15 mm (irregular mask)",
+    "cell_mm": 0.1,
+    "grid": [
+      440,
+      201
+    ],
+    "unknowns": 3496,
+    "frequency_hz": 1000000000.0,
+    "height_mm": 0.8,
+    "eps_r": 4.4,
+    "seed": 3,
+    "tol": 1e-06,
+    "maxiter": 600,
+    "restart": 200,
+    "table_seconds": 19.544331399723887,
+    "matvec_seconds": 0.07914640009403229
+  },
+  "preconditioner": {
+    "method": "overlapping Schwarz RAS",
+    "tile_cells": 48,
+    "overlap_cells": 10,
+    "max_patch_unknowns": 1200,
+    "n_patches": 18,
+    "min_patch": 122,
+    "max_patch": 578,
+    "build_seconds": 1.1973788999021053
+  },
+  "none": {
+    "iterations": 600,
+    "time_s": 47.659388300031424,
+    "info": 3,
+    "residual": 0.14787729953651502,
+    "converged": false
+  },
+  "schwarz_ras": {
+    "iterations": 39,
+    "time_s": 3.225096999667585,
+    "info": 0,
+    "residual": 8.01813836055598e-07,
+    "converged": true
+  },
+  "iteration_reduction": 15.384615384615385,
+  "plain_converged": false,
+  "pass": true
+}

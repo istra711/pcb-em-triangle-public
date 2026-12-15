@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-15 - Gate 4 PASS: mask-aware overlapping Schwarz preconditioner
+
+- **Gate 4 closed on measured numbers.**  New `src/mom2d/schwarz.py`
+  (`SchwarzPreconditioner`): overlapping spatial tiles of the actual metal mask
+  (48-cell tiles, 10-cell overlap, recursive split above 1200 unknowns), exact
+  local principal submatrices assembled vectorised from the single-plane
+  offset tables, LU-factored once, additive Schwarz with restricted (RAS)
+  weights.  Integrated as `fft_solver(schwarz_precond=True)` /
+  `FFTPortSolver` and job option `solver.preconditioner = "schwarz"` with
+  `schwarz_tile` (48), `schwarz_overlap` (10), `schwarz_max_patch` (1200).
+- **Large irregular-layout benchmark** (`tools/check_gate4_preconditioner.py`,
+  raw JSON `validation/gate4/schwarz_benchmark.json`): 40 mm x 0.4 mm
+  microstrip with 10 mm open stub at x=15 mm, 0.1 mm cells, 0.8 mm substrate
+  eps_r=4.4, 1 GHz, grid 440x201, **N=3496**, deterministic complex RHS seed 3,
+  GMRES restart 200, tol 1e-6, maxiter 600.
+  - none: 600 iterations (capped, not converged), residual **0.148**, 47.66 s.
+  - Schwarz RAS: **39 iterations**, residual **8.02e-7**, 3.23 s; 18 patches
+    (122..578), build 1.20 s; tables 19.54 s, matvec 79.1 ms.
+  - **>= 15.4x fewer iterations** (lower bound because plain did not converge
+    within 600) -> PASS.
+- **Acceptance vs performance note resolved.**  Full-plane circulant inverse
+  remains a negative result (`validation/mesh_bench/circulant_probe.py`, 1153
+  -> 1265 iterations; mask occupies few grid rows, so `R T^-1 R^T` is not the
+  masked inverse); the near-field band is also rejected (268 -> 384 on the
+  surface transition, divergent 2000 iterations on the stub layout).  The
+  acceptance text now records both negatives and closes Gate 4 with Schwarz.
+- **Planar port integration:** irregular stub fixture (113 unknowns) reduces
+  86 -> 16 GMRES iterations and matches the dense S-matrix to 3e-11.
+  `tests/test_schwarz.py` (5 tests) covers exact single-patch inverse,
+  multi-plane refusal, planar terminal-strip inverse, port iteration
+  reduction/S agreement, and the job option; `tests/test_phase4.py` remains
+  6/6.  Scope: single-plane planar blocks; multi-plane/via blocks keep the
+  near preconditioner or dense fallback and an unsupported Schwarz request
+  raises.
+- **Docs:** `validation/acceptance.md` Gate 4 -> PASS; `docs/planning-assumptions.md`
+  D6 updated from "untried circulant" to measured result;
+  `validation/gate4/README.md` added; README status updated.
+
 ## 2026-12-15 - Gate 6 PASS: band/tan_d loss, corrected copper alpha_c, raised-dipole radiation
 
 - **Complex propagation constant from the current profile.** `mode_port.py`
