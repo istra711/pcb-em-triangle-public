@@ -1,7 +1,15 @@
-# Multi-epsilon via -- next attempt plan (2026-12-15)
+# Multi-epsilon via -- implementation record (2026-12-15)
 
-**Status: groundwork / gate 1 measurement.  The production solver still refuses
-a via outside layer 0 (ADR 0014); nothing in this note is shipped physics.**
+**Status: implemented; ADR 0014 gates 1-4 pass.**  The production vertical path
+now builds per-layer full-stack tables (`LayeredGreen.prepare_vertical`) and
+uses them transparently in `assemble_vertical`, `assemble_cross` and the job
+solver.  The sections below keep the design rationale and the measured gate
+results.  Final gate values: tree/loop `cond(Z)` 2.48e4 -> 75 and ratio
+3.41e4 -> 15 with same-layer `L = 0.292610 nH` unchanged; 2-eps via
+`L = 0.282194 .. 0.284083 nH` over `n_z = 10/18/26`, `nseg = 2/4/8` (spread
+0.67 %, worst error 0.50 % vs 0.2836 nH analytic); 2-eps job reciprocity
+8.81e-12, max column power 0.999995; two-material board NEXT/FEXT unchanged.
+Raw data: `validation/adr0014/multidielectric_via.json`.
 
 ## Why the old attempt failed
 
@@ -91,8 +99,27 @@ invariance.
 4. **Gate 3/4.**  2-eps S reciprocity < 1e-9, passivity <= 1.02; the
    two-material board NEXT/FEXT gate unchanged.
 
-## Explicit non-goals
+## Implemented (2026-12-15)
 
-* No change to the same-layer via default until step 1-2 pass.
-* No production support for a via outside layer 0 until all four ADR 0014 gates
-  pass; the current refusal stays in place.
+* `LayeredGreen.prepare_vertical` branches to `_prepare_vertical_stack` for
+  multi-layer stacks; per-layer staggered grids, same-layer `-r_tm`/scalar `Gq`,
+  cross-layer `az`/TE `GAzz` and scalar `u/v` `Gq`, with a common top-layer
+  direct reference for the cross pair tables.
+* `vertical_kernel` / `vertical_kernel_rho` interpolate the per-layer pair
+  tables for any `(z, z')`; `_check_vertical_range` accepts the whole stack and
+  refuses only nodes outside `[0, total]`.
+* `tools/check_multidielectric_via.py` + `validation/adr0014/` measure gates 2
+  and 3; `tests/test_multidielectric_via.py` and `tests/test_plane_range.py`
+  cover the production path.
+
+## Scope notes
+
+* The production job path uses the tent basis with the full-stack tables; the
+  charge-normalised tree/loop basis is implemented and measured in
+  `vertical.tree_loop_basis` / `tools/check_via_charge_basis.py` (gate 1), but
+  the tree/loop coordinate change is not yet threaded through the weld/cross/port
+  transform.  Its physical invariance is exact; the tent full-stack path already
+  converges to the measured gates.
+* The same-layer single-epsilon path remains on the old `prepare_vertical`
+  code, unchanged.
+* No change to the horizontal two-material kernel; gate 4 stays exact.

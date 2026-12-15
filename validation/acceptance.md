@@ -40,6 +40,15 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   8.02e-7), **>= 15.4x fewer iterations**, PASS; full-plane circulant and
   near-field band remain rejected negative results.  See Gate 4 and
   `validation/gate4/schwarz_benchmark.json`.
+- **ADR 0014 closure (2026-12-15):** per-layer full-stack vertical tables
+  (`LayeredGreen.prepare_vertical`: same-layer `-r_tm`, cross-layer `az`/TE
+  `GAzz`, scalar `u/v` `Gq`) plus the charge-normalised tree/loop basis
+  (`vertical.tree_loop_basis`).  Gate 1 condition ratio 3.41e4 -> 15 with
+  same-layer L 0.292610 nH unchanged; Gate 2 2-eps via L 0.282194–0.284083 nH
+  across `n_z=10/18/26`, `nseg=2/4/8` (spread 0.67 %, worst error 0.50 % vs
+  0.2836 nH analytic); Gate 3 2-eps S reciprocity 8.81e-12, column power
+  0.999995; Gate 4 NEXT/FEXT unchanged (-67.65/-67.59, -68.71/-67.93 dB).
+  PASS; raw data `validation/adr0014/multidielectric_via.json`.
 
 
 ## Gate 0 — Contracts
@@ -172,11 +181,13 @@ Schwarz path above for planar blocks.
 
 ## Gate 5 — Ports and S-parameters
 
-**Status: PASS (single-epsilon stack, 2026-12-15)** — 9 tests in
-`tests/test_phase5.py`, the line-port tests in `tests/test_line_port.py`, and
-the via-launched two-port in `tests/test_via_sparams.py` (6 tests).
-Multi-dielectric vias remain deferred under ADR 0014 (the vertical kernel is
-single-epsilon); they are not part of this PASS scope.
+**Status: PASS (2026-12-15; multi-dielectric vias implemented per ADR 0014)** —
+9 tests in `tests/test_phase5.py`, the line-port tests in
+`tests/test_line_port.py`, the via-launched two-port in
+`tests/test_via_sparams.py` (6 tests), and the multi-dielectric tests in
+`tests/test_plane_range.py` / `tests/test_multidielectric_via.py`.
+Multi-dielectric vias use the per-layer full-stack vertical tables added on
+2026-12-15 (Gate 1–4 results below and in ADR 0014).
 
 | Check | Threshold | Result |
 |---|---|---|
@@ -187,6 +198,7 @@ single-epsilon); they are not part of this PASS scope.
 | **Microstrip Z0** | < 2% | **+1.2 %** at 8 cells/height with the transverse profile free (96.54 vs 95.4 ohm); +1.8 % on the converged 4/8 mm slope — passes, with 0.2 points of room; see the 2026-10-30 entry |
 | **Two-port S** (via launch) | see below | passivity 0.9998, reciprocity 7e-9, delay slope 0.99 of `-beta` |
 | **Open stub resonance** | < 1% | **PASS** -- job line port, 44.5 mm at 1 GHz: 0.99864 vs 1.00073 GHz (**-0.21 %**); 15 mm reactance -95.666 vs -95.989 ohm (-0.34 %), open-end extension +0.042 mm; `tools/check_open_stub.py`, 2026-11-07 |
+| **Multi-dielectric via** | ADR 0014 gates 1–4 | **PASS** (2026-12-15): tree/loop `cond` 2.48e4 -> 75 and ratio 3.41e4 -> 15 with same-layer L unchanged; 2-eps via L 0.282194–0.284083 nH vs 0.2836 analytic (spread 0.67 %); 2-eps S reciprocity 8.81e-12, column power 0.999995; two-material board NEXT/FEXT unchanged |
 
 **Phase 1 update (2026-12-15).**  Charge-neutral local pad ports are now
 implemented (`mom2d.pad_fixture.line_with_local_pads(neutral_welds=True)` and
@@ -198,7 +210,9 @@ On the 4+4-cell 1 GHz fixture the local-pad transition gives |S11| **0.0232**,
 (`tests/test_neutral_weld.py`).  The local ground aperture port is therefore
 represented.  The old `check_pad_fixture` Y values (0.105-0.119 pF) are
 withdrawn: the old pad carried ~1 % of the port current (ADR 0016).  The
-multi-dielectric via (ADR 0014) remains the only deferred vertical feature.
+multi-dielectric via (ADR 0014) was the only deferred vertical feature at the
+time of that Phase 1 update; it is now implemented and measured in the
+2026-12-15 ADR 0014 closure above.
 
 ### The 3-D line Z0 is +0.6 %, and the plain-line Gate 7 passes (2026-12-12)
 
@@ -234,7 +248,9 @@ net +1.3.  Across an eps jump the cancellation fails (2-eps via: -29.6 / -9.4 /
 -445 / -1260 nH for nseg=4/nz=6, nseg=4/nz=12, nseg=8, nseg=16), and a
 static-image split of the charge does not move it.  The fix is a charge-neutral
 vertical basis, not a kernel sign or quadrature.  The restore point is
-`baseline-single-eps` at `7ef28be`.
+`baseline-single-eps` at `7ef28be`.  *(Superseded 2026-12-15: per-layer
+full-stack tables and the tree/loop basis pass gates 1–4; see the ADR 0014
+closure above.)*
 
 
 **The `Z0` row was re-measured on 2026-11-02 and the retraction around it is

@@ -67,7 +67,7 @@ commercial EDA product.
 | 2 | Free-space full wave (Sommerfeld, dipole) | **PASS** |
 | 3 | Layered Green's function kernel | **PASS** (complex images dropped) |
 | 4 | FFT acceleration | **PASS** (2026-12-15) — FFT matvec matches dense to **8e-16**; mask-aware overlapping Schwarz RAS preconditioner: irregular 3496-unknown benchmark, plain GMRES not converged in 600 iterations → **39 iterations** (residual 8.0e-7), **≥15.4× fewer** |
-| 5 | Ports and S-parameters | **PASS (single-epsilon stack)** — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports (2026-12-15); multi-dielectric via deferred (ADR 0014) |
+| 5 | Ports and S-parameters | **PASS** (2026-12-15) — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports; multi-dielectric vias implemented per ADR 0014 (2-eps via L **0.282–0.284 nH** vs 0.2836 analytic; 2-eps S reciprocity **8.8e-12**, column power **0.999995**) |
 | 6 | Loss and radiation | **PASS** (2026-12-15) — dielectric band/`tan_d` ratios **1.000**; dielectric + copper **0.933–0.986** over 1–10 GHz; raised dipoles above PEC within 10 % of image theory (−5.0 % / +7.7 %) |
 | 7 | End-to-end stripline → via → microstrip | **PASS at 1–10 GHz** against the openEMS reference (ADR 0016, 2026-12-14) |
 
@@ -202,6 +202,12 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   dielectric + copper attenuation is 0.984 / 0.986 / 0.980 / 0.933 of
   `alpha_d + R_s/(2 Z0 w)` at 1/2/5/10 GHz; raised dipole resistance above
   PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`.
+- **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables and
+  scalar/vector cross-layer continuations; 2-eps via inductance
+  **0.282194–0.284083 nH** across `n_z=10/18/26`, `nseg=2/4/8` (0.50 % worst
+  error vs 0.2836 nH analytic, 0.67 % spread); 2-eps two-port reciprocity
+  **8.81e-12**, max column power **0.999995**; tree/loop basis reduces
+  vertical condition ratio 3.41e4 -> 15 with same-layer L unchanged.
 
 ---
 

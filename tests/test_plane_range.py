@@ -1,17 +1,10 @@
-"""A plane or a vertical node outside layer 0: the horizontal path now spans the
-stack, the vertical table is still single-layer.
+"""Planes or vertical nodes outside layer 0.
 
-The horizontal kernel used to be single-layer too, and these tests pinned its
-refusal.  Since ADR 0008 it is evaluated across interfaces, so the pair below is
-checked against its reverse instead.  The vertical table (``vertical_kernel`` /
-``vertical_kernel_rho``) is still built over ``[0, t0]`` and *clipped* ``z`` into
-the staggered grid, which froze the layered part of the kernel while the
-free-space term kept varying -- a plausible number with the physics missing
-(measured: the excess was -1.122e-3 at z = 0.7, 0.9 and 1.0 mm in a
-0.512/0.512 mm stack).  Those guards stay.
-
-The one case that must stay legal: a node exactly on ``z = t0``, which is where
-a via touches the ground.
+The horizontal kernel spans the stack since ADR 0008.  The vertical table used
+to be single-layer only; ADR 0014 now builds per-layer tables for multi-layer
+stacks (same-layer `-r_tm`, cross-layer `az`/TE for ``GAzz`` and the scalar
+``u/v`` continuation for ``Gq``).  Nodes outside the whole stack are still
+refused; the old clipped regime remains gone.
 """
 
 from __future__ import annotations
@@ -40,12 +33,7 @@ def two_layer() -> LayeredGreen:
 
 class HorizontalRange(unittest.TestCase):
     def test_spatial_handles_a_plane_below_layer_0(self):
-        """Since ADR 0008 the horizontal kernel spans the whole stack.
-
-        The vertical table is still single-layer; its guards are below.  This
-        pair checks the reverse direction too, which shares the source medium
-        here (both 3.66), so it must agree to quadrature accuracy.
-        """
+        """Since ADR 0008 the horizontal kernel spans the whole stack."""
         g = two_layer()
         ga, gq = g.spatial(RHO, 1.2 * H1, 0.1 * H1, F)
         self.assertTrue(np.all(np.isfinite(ga)))
@@ -66,26 +54,39 @@ class VerticalRange(unittest.TestCase):
         cls.g = two_layer()
         cls.g.prepare_vertical(F, n_z=5, radius_m=0.04e-3)
 
-    def test_kernel_rejects_below_layer_0(self):
-        with self.assertRaises(NotImplementedError):
-            self.g.vertical_kernel(1.2 * H1, H1, F, radius_m=0.04e-3)
-
-    def test_kernel_rho_rejects_below_layer_0(self):
-        with self.assertRaises(NotImplementedError):
-            self.g.vertical_kernel_rho(np.array([1e-4]), 1.2 * H1, H1, F)
-
-    def test_kernel_accepts_exactly_t0(self):
-        """The via touching the ground is the common case; it must not raise."""
-        ga, gq = self.g.vertical_kernel(H1, H1, F, radius_m=0.04e-3)
+    def test_kernel_accepts_nodes_below_layer_0(self):
+        ga, gq = self.g.vertical_kernel(1.2 * H1, H1, F, radius_m=0.04e-3)
         self.assertTrue(np.isfinite(ga))
+        self.assertTrue(np.isfinite(gq))
 
-    def test_kernel_rho_accepts_exactly_t0(self):
-        ga, gq = self.g.vertical_kernel_rho(np.array([1e-4]), H1, H1, F)
+    def test_kernel_rho_accepts_nodes_below_layer_0(self):
+        ga, gq = self.g.vertical_kernel_rho(
+            np.array([1e-4]), np.array([1.2 * H1]), np.array([H1]), F)
         self.assertTrue(np.all(np.isfinite(ga)))
+        self.assertTrue(np.all(np.isfinite(gq)))
 
-    def test_the_clipped_regime_is_gone(self):
-        """Before the guard these all returned a finite, plausible-looking number."""
-        for z in (0.7e-3, 0.9e-3, 1.0e-3):
+    def test_kernel_and_kernel_rho_agree_for_any_layer(self):
+        for z1, z2 in ((0.2 * H1, 0.3 * H1),
+                       (0.2 * H1, 0.9 * H1),
+                       (1.2 * H1, 1.3 * H1)):
+            a1, q1 = self.g.vertical_kernel(z1, z2, F, radius_m=0.04e-3)
+            a2, q2 = self.g.vertical_kernel_rho(
+                np.array([[0.04e-3]]), np.array([[z1]]),
+                np.array([[z2]]), F)
+            self.assertAlmostEqual(abs(a1 - a2[0, 0]) / abs(a1), 0.0,
+                                   places=10)
+            self.assertAlmostEqual(abs(q1 - q2[0, 0]) / abs(q1), 0.0,
+                                   places=10)
+
+    def test_cross_layer_kernel_is_symmetric(self):
+        z1, z2 = 0.2 * H1, 0.9 * H1
+        a12, q12 = self.g.vertical_kernel(z1, z2, F, radius_m=0.04e-3)
+        a21, q21 = self.g.vertical_kernel(z2, z1, F, radius_m=0.04e-3)
+        self.assertLess(abs(a12 - a21) / abs(a12), 1e-9)
+        self.assertLess(abs(q12 - q21) / abs(q12), 1e-9)
+
+    def test_nodes_outside_the_stack_are_still_refused(self):
+        for z in (-1e-6, 2.1 * H1, 3.0 * H1):
             with self.assertRaises(NotImplementedError):
                 self.g.vertical_kernel(z, H1, F, radius_m=0.04e-3)
 

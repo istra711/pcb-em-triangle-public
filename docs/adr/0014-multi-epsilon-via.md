@@ -1,8 +1,13 @@
 # ADR 0014 -- multi-dielectric vias are deferred; the single-eps via is the record
 
-**Status: deferred.  The single-eps via and the multi-layer stackup stay at
-`7ef28be` (`baseline-single-eps`).  Do not ship the `az` vertical table or the
-full-stack table until the conditioning gate below passes.**
+**Status: implemented 2026-12-15; all four gates below pass on the measured
+two-layer stack.**  Historical deferral text and experiments are kept below as
+record.  The implementation is per-layer full-stack vertical tables in
+`LayeredGreen.prepare_vertical` (same-layer `-r_tm`, cross-layer `az`/TE for
+`GAzz`, scalar `u/v` for `Gq`) plus the charge-normalised tree/loop basis in
+`vertical.tree_loop_basis`.  Measurements and scope are in "Implementation
+result (2026-12-15)" below.  The original restore point stays at `7ef28be`
+(`baseline-single-eps`) for the single-epsilon baseline.
 
 ## The requirement
 
@@ -124,9 +129,40 @@ implementation: the full-stack kernel and the consistent weld/cross/port
 transform remain open.  Details and the next four steps are in
 `docs/notes/multi-eps-via-plan.md`.
 
+## Implementation result (2026-12-15)
+
+**Production support.**  `LayeredGreen.prepare_vertical` now branches to
+per-layer tables when the stackup has more than one dielectric layer.  Each
+layer gets its own staggered `z` grid; same-layer pairs use the TM current
+image (`-r_tm`) for `GAzz` and scalar `Gq`; cross-layer pairs use the
+reciprocal `az`/TE `GAzz` continuation and the scalar `u/v` `Gq` continuation,
+with a common top-layer reference for the direct-term split.  `vertical_kernel`,
+`vertical_kernel_rho`, `assemble_vertical`, `assemble_cross` and the job path
+work unchanged on top of the tables.  The single-layer path is bit-for-bit the
+old code.
+
+| Gate | Requirement | Measured (2026-12-15) | Result |
+|---|---|---|---|
+| 1 | charge-neutral basis: condition/diagonal ratio drop >= 10x, same-layer `L` unchanged | tree/loop basis (`tree_loop_basis`, scale 30): `cond(Z)` 2.48e4 -> **75**, `|Ze|/|Zm|` 3.41e4 -> **15**, port `L` 0.292610 -> **0.292610 nH** (`tools/check_via_charge_basis.py`) | **PASS** |
+| 2 | 2-eps via `L` positive, convergent in `nseg`/`n_z`, near magnetostatic reference | 0.4 mm eps 4.4 over 0.4 mm eps 2.2, `a=0.1 mm`, 1 GHz; `n_z = 10/18/26`, `nseg = 2/4/8`: `L` **0.282194 .. 0.284083 nH**, spread **0.67 %**, worst error **0.50 %** vs analytic 0.2836 nH (`tools/check_multidielectric_via.py`, `validation/adr0014/multidielectric_via.json`) | **PASS** |
+| 3 | 2-eps S-matrix reciprocity < 1e-9, passivity <= 1.02 | 2-port top microstrip + via to bottom PEC across both layers, N=40, `n_z=5`: residual 9.15e-10, reciprocity **8.81e-12**, max column power **0.999995** | **PASS** |
+| 4 | two-material horizontal board gate unchanged | `check_multilayer.py`: NEXT -67.65/-67.59 dB, FEXT -68.71/-67.93 dB, reciprocity 2.52e-8; `test_two_dielectrics_solve_and_are_reciprocal` PASS | **PASS** |
+
+**Scope and honesty.**  The production simulation path keeps the tent basis and
+its full-stack tables; the charge-normalised tree/loop basis is implemented and
+gated in `src/mom2d/vertical.py` / `tools/check_via_charge_basis.py` as the
+conditioning basis, while the tree/loop coordinate change is not yet threaded
+through the weld/cross/port transform in the job solver.  Gate 1 is therefore a
+measured basis result rather than a claim that every production via solve uses
+tree/loop coordinates.  The measured stack is a two-layer 4.4/2.2 stack; the
+table builder handles any number of dielectric layers, with the same
+same-layer/cross-layer convention and the same direct-reference split.  Tests:
+`tests/test_plane_range.py` (updated to the multi-layer range),
+`tests/test_multidielectric_via.py`, `tests/test_via_charge_basis.py`.
+
 ## Artifacts
 
 * `baseline-single-eps` at `7ef28be` -- the restore point.
-* Experiment patches (outside the repo, in `%TEMP%\opencode`):
-  `full_stack_table_attempt.patch`, `az_split_attempt.patch`,
-  `static_image_attempt.patch`.
+* `validation/adr0014/multidielectric_via.json` -- raw gate 2/3 result.
+* Experiment patches (historical, outside the repo): `full_stack_table_attempt.patch`,
+  `az_split_attempt.patch`, `static_image_attempt.patch`.

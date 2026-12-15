@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-12-15 - ADR 0014 implemented: multi-dielectric vias pass gates 1-4
+
+- **Full-stack vertical tables in `LayeredGreen`.**  For stacks with more than
+  one dielectric layer, `prepare_vertical` builds per-layer `z` tables and
+  `vertical_kernel`/`vertical_kernel_rho` interpolate the correct layer pair
+  for any `(z, z')`: same-layer pairs keep the TM-current image (`-r_tm`) for
+  `GAzz` and scalar `Gq`; cross-layer pairs use the reciprocal `az`/TE `GAzz`
+  continuation and the scalar `u/v` `Gq` continuation with a common top-layer
+  direct reference.  Nodes outside the whole stack are still refused.  The
+  single-layer vertical path is unchanged.
+- **Gate 1:** `tools/check_via_charge_basis.py` confirms the tree/loop basis
+  reduces `cond(Z)` from 2.48e4 to 75 and `|Ze|/|Zm|` from 3.41e4 to 15 while
+  preserving the same-layer port inductance 0.292610 nH (delta 2.5e-13).
+- **Gate 2:** 2-eps stack 0.4 mm eps 4.4 over 0.4 mm eps 2.2, via radius
+  0.1 mm, 1 GHz.  Over `n_z = 10/18/26` and `nseg = 2/4/8`: `L` =
+  **0.282194 .. 0.284083 nH** (spread **0.67 %**, worst error **0.50 %** against
+  analytic partial via-to-plane **0.2836 nH**) -> PASS.
+  `tools/check_multidielectric_via.py --out validation/adr0014/multidielectric_via.json`.
+- **Gate 3:** 2-eps two-port job (top microstrip + via to bottom PEC, N=40,
+  `n_z=5`): residual 9.15e-10, reciprocity **8.81e-12**, max column power
+  **0.999995** -> PASS.
+- **Gate 4:** two-material horizontal board unchanged: `check_multilayer.py`
+  NEXT -67.65/-67.59 dB, FEXT -68.71/-67.93 dB, reciprocity 2.52e-8;
+  `test_two_dielectrics_solve_and_are_reciprocal` PASS.
+- **Tests:** `tests/test_plane_range.py` updated from refusal to multi-layer
+  range/reciprocity checks; new `tests/test_multidielectric_via.py` (2-eps
+  inductance and job reciprocity/passivity); targeted 13 tests passed.
+  `validation/adr0014/multidielectric_via.json`, ADR 0014 and
+  `docs/notes/multi-eps-via-plan.md` updated; README status updated.
+- **Scope:** production simulation uses the tent basis with the full-stack
+  tables; the tree/loop basis is the measured gate-1 conditioning basis and is
+  not yet wired through the job weld/cross/port transform.
+
 ## 2026-12-15 - Full regression 714 passed; ADR 0014 gate-1 groundwork
 
 - **Full suite after Gates 4/6:** **714 passed in 28:15** (`pytest -q`).
