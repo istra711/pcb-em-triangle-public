@@ -16,12 +16,13 @@ calibration.
 ## Windows GUI executable
 
 The prebuilt EXE is located in the **`release/` folder** of this repository:
-[`release/mom2d-gui-v0.1.2-windows-x64.exe`](release/mom2d-gui-v0.1.2-windows-x64.exe)
+[`release/mom2d-gui-v0.1.3-windows-x64.exe`](release/mom2d-gui-v0.1.3-windows-x64.exe)
 (98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `0be6b13f195203241de1eb47087db6df9540ee29f435cc8abf57557d29df4364`).
-Version 0.1.2 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
-radiation checks, and the ADR 0014 multi-dielectric via support.
+SHA-256 `ad048b6d47d0a74bbadb86bb0ce3cc1db9c730e3cdc364ef34cbd34bc1ca403a`).
+Version 0.1.3 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
+radiation checks, the ADR 0014 multi-dielectric via support, and the
+free-space far-field / radiated-power post-processing.
 Open an example job from
 [`examples/gui/solver_tests/`](examples/gui/solver_tests/) via *File → Open*,
 then press **Check** or **Run**. The executable contains the GUI and the full
@@ -225,7 +226,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 | [`tests/`](tests/) | test suite sources (82 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
-| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.2-windows-x64.exe`) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.3-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the

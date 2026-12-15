@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-15 - Release v0.1.3: Windows GUI EXE with free-space far-field
+
+- **Full suite:** **722 passed in 29:20** (`pytest -q`, 2026-12-15) after the
+  free-space far-field changes.
+- Version bumped to **0.1.3** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- Built via `packaging/build_windows_exe.ps1` into project-local
+  `gui_exe_release_v0.1.3/`: **98.4 MB** (103,136,377 bytes) single-file
+  PyInstaller EXE, SHA-256
+  `ad048b6d47d0a74bbadb86bb0ce3cc1db9c730e3cdc364ef34cbd34bc1ca403a`.
+- Frozen-EXE smoke test: `-m mom2d.cli --version` -> `mom2d 0.1.3`;
+  `run --check` exit 0 on the two-epsilon via job (40 unknowns, 3 vertical
+  elements, FFT path); solve exit 0 with residual **9.66e-10**, reciprocity
+  **2.73e-11**, column power **0.999993**, valid Touchstone and report.
+- Public export updated: `release/mom2d-gui-v0.1.3-windows-x64.exe` replaces
+  v0.1.2; README link, size and SHA-256 updated. Gate 7 solver-test page remains
+  English and no GitHub Releases were created.
+
 ## 2026-12-15 - Free-space far-field and radiated power in `postprocess.py`
 
 - Replaced the `far_field` and `radiated_power` stubs with the free-space
