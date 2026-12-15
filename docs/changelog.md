@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-15 - Release v0.1.5: Windows GUI EXE with speed presets and parallel terminal-thread cap
+
+- Version bumped to **0.1.5** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- Built via `packaging/build_windows_exe.ps1` into project-local
+  `gui_exe_release_v0.1.5/`: **98.4 MB** (103,186,114 bytes) single-file
+  PyInstaller EXE, SHA-256
+  `1095cbf31aa57acc4f83391400468b8d2540ffb250e6b376904d90364d83a683`.
+  This release includes the GUI speed presets added after v0.1.4 (automatic
+  `terminal_workers = 1` per parallel frequency worker, opt-in **Fast tol
+  (1e-6)** preset, `preconditioner` selector `off`/`schwarz`) on top of all
+  v0.1.4 features: Gate 4/6/ADR 0014 support, opt-in Tree/Loop job basis,
+  layered top-interface far-field/PEC validation, and surface-current maps with
+  NPZ/CSV/PNG export and the GUI **Currents** tab.
+- Frozen-EXE smoke test: `-m mom2d.cli --version` -> `mom2d 0.1.5`;
+  `run --check` exit 0 (40 unknowns, 2 layers, 3 vias, effective
+  `terminal_workers = 1`); two-epsilon via job solve with `--currents` exit 0
+  (residual **9.66e-10**, reciprocity **2.73e-11**, column power **0.999993**,
+  currents NPZ available with 2 ports/layer 0/3 vertical elements, shape
+  `(1, 2, 1, 6, 12)`, all finite, peak `|J| = 12.712 A/m`, via current peak
+  `0.002463 A`, loaded successfully by `load_current_maps`).
+- Public export updated: `release/mom2d-gui-v0.1.5-windows-x64.exe` replaces
+  v0.1.4; README link, size, version notes and SHA-256 updated. Gate 7
+  solver-test page remains English and no GitHub Releases were created.
+- Private CI on `d85094d` (the code commit underlying this release): **success**
+  in 13:29; public `public-export-check` on `c04f317`: **success** in 11 s.
+
 ## 2026-12-15 - GUI speed presets and parallel terminal-thread cap
 
 - **Parallel sweeps cap terminal threads automatically.** `job._parallel_worker_job`

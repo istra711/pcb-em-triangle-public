@@ -4,6 +4,18 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Release v0.1.5 (2026-12-15):** Windows GUI EXE rebuilt at **98.4 MB**
+  (103,186,114 bytes), SHA-256
+  `1095cbf31aa57acc4f83391400468b8d2540ffb250e6b376904d90364d83a683`,
+  including the GUI speed presets and parallel terminal-thread cap on top of
+  the v0.1.4 features (Tree/Loop job basis, layered far-field, Currents tab).
+  Frozen-EXE smoke: version 0.1.5; `run --check` exit 0; 2-eps via solve with
+  `--currents` exit 0, residual **9.66e-10**, reciprocity **2.73e-11**, column
+  power **0.999993**, currents NPZ available and valid (shape
+  `(1, 2, 1, 6, 12)`, finite, peak `|J| = 12.712 A/m`, via peak
+  `0.002463 A`). Public export replaces v0.1.4 with v0.1.5; private CI on
+  `d85094d` **success** in 13:29, public export check on `c04f317`
+  **success** in 11 s.
 - **GUI speed presets and parallel terminal-thread cap (2026-12-15):**
   parallel frequency pools automatically cap each worker to
   `terminal_workers = 1` (sequential runs keep 8); report and worker-plan log

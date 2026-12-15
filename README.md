@@ -16,15 +16,18 @@ calibration.
 ## Windows GUI executable
 
 The prebuilt EXE is located in the **`release/` folder** of this repository:
-[`release/mom2d-gui-v0.1.4-windows-x64.exe`](release/mom2d-gui-v0.1.4-windows-x64.exe)
+[`release/mom2d-gui-v0.1.5-windows-x64.exe`](release/mom2d-gui-v0.1.5-windows-x64.exe)
 (98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `93397e1addd450e36f15f317dbd8aecaf7f9c80d912a26ad2a17e1bda2eeecb1`).
-Version 0.1.4 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
+SHA-256 `1095cbf31aa57acc4f83391400468b8d2540ffb250e6b376904d90364d83a683`).
+Version 0.1.5 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
 radiation checks, the ADR 0014 multi-dielectric via support, the opt-in
 Tree/Loop vertical basis in the job solver, layered top-interface far-field /
-radiated-power validation, and surface-current maps with NPZ/CSV/PNG export
-and the GUI **Currents** tab.
+radiated-power validation, surface-current maps with NPZ/CSV/PNG export and
+the GUI **Currents** tab, plus the GUI speed presets: automatic single-thread
+cap per parallel frequency worker, opt-in **Fast tol (1e-6)** for iterative
+GMRES, and the `preconditioner` selector (`off` default, `schwarz` opt-in for
+single-plane planar irregular blocks).
 Open an example job from
 [`examples/gui/solver_tests/`](examples/gui/solver_tests/) via *File → Open*,
 then press **Check** or **Run**. The executable contains the GUI and the full
@@ -243,7 +246,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 | [`tests/`](tests/) | test suite sources (85 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
-| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.4-windows-x64.exe`) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.5-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the
