@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-15 - Release v0.1.2: slim Windows GUI EXE
+
+- Version bumped to **0.1.2** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- Built via `packaging/build_windows_exe.ps1` into project-local
+  `gui_exe_release_v0.1.2/`: **98.4 MB** single-file PyInstaller EXE, SHA-256
+  `a0a9efd35389eedf3671e4787b5a4c17548ec95e810d29980f9d627cbf84c372`.
+  Fixed the build script's PowerShell 5 handling of PyInstaller stderr under
+  `$ErrorActionPreference = "Stop"` (decide by process exit code while keeping
+  the log).
+- Frozen-EXE smoke test: `-m mom2d.cli --version` -> `mom2d 0.1.2`;
+  `run --check` exit 0; two-frequency solve exit 0 with residual 0,
+  reciprocity 3.33e-16, valid Touchstone and report.
+- Public export updated: `release/mom2d-gui-v0.1.2-windows-x64.exe` replaces
+  v0.1.1; README link, size and SHA-256 updated. Gate 7 solver-test page remains
+  English and no GitHub Releases were created.
+
 ## 2026-12-15 - ADR 0014 implemented: multi-dielectric vias pass gates 1-4
 
 - **Full suite after ADR 0014:** **719 passed in 28:09** (`pytest -q`).

@@ -16,10 +16,12 @@ calibration.
 ## Windows GUI executable
 
 The prebuilt EXE is located in the **`release/` folder** of this repository:
-[`release/mom2d-gui-v0.1.1-windows-x64.exe`](release/mom2d-gui-v0.1.1-windows-x64.exe)
-(98 MB single-file PyInstaller build, no Python installation required;
+[`release/mom2d-gui-v0.1.2-windows-x64.exe`](release/mom2d-gui-v0.1.2-windows-x64.exe)
+(98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `1b997d543de5486db9e2747418d66dd2ccb7a86a723e124f1364541dc7fa67ba`).
+SHA-256 `a0a9efd35389eedf3671e4787b5a4c17548ec95e810d29980f9d627cbf84c372`).
+Version 0.1.2 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
+radiation checks, and the ADR 0014 multi-dielectric via support.
 Open an example job from
 [`examples/gui/solver_tests/`](examples/gui/solver_tests/) via *File → Open*,
 then press **Check** or **Run**. The executable contains the GUI and the full
@@ -217,10 +219,10 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 |---|---|
 | [`docs/`](docs/) | Architecture Decision Records ([`docs/adr/`](docs/adr/)), Gate 7 reports (ODT/PDF, DE/EN), implementation reports, design notes, GUI manual, figures |
 | [`validation/`](validation/) | Acceptance gates (`acceptance.md`), openEMS reference data, Gate 7 raw JSON results, benchmark JSON, historical reports |
-| [`tests/`](tests/) | test suite sources (77 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
+| [`tests/`](tests/) | test suite sources (82 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
-| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.1-windows-x64.exe`) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.2-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the
