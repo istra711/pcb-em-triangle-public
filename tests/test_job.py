@@ -13,6 +13,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -20,8 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mom2d.cli import main                       # noqa: E402
-from mom2d.job import (JobError, _apply_overrides, build, load_job,
-                       run_adaptive_job, run_job)   # noqa: E402
+from mom2d.job import (JobError, _apply_overrides, _parallel_worker_job,
+                       build, load_job, run_adaptive_job, run_job)   # noqa: E402
 from mom2d.sparams import read_touchstone        # noqa: E402
 
 BASE = {
@@ -218,10 +219,24 @@ class JobRun(unittest.TestCase):
             self.assertLess(np.max(np.abs(sd - si)), 1e-9,
                             "direct LU must match the GMRES S-matrix")
 
+    def test_parallel_worker_caps_terminal_threads(self):
+        job = SimpleNamespace(solver={"terminal_workers": 8, "tol": 1e-9})
+        self.assertIs(_parallel_worker_job(job, 1), job)
+        self.assertIs(_parallel_worker_job(job, 0), job)
+        capped = _parallel_worker_job(job, 2)
+        self.assertIsNot(capped, job)
+        self.assertEqual(capped.solver["terminal_workers"], 1)
+        self.assertEqual(job.solver["terminal_workers"], 8)
+        capped.solver["terminal_workers"] = 4
+        self.assertEqual(job.solver["terminal_workers"], 8)
+        already_one = SimpleNamespace(solver={"terminal_workers": 1})
+        self.assertIs(_parallel_worker_job(already_one, 4), already_one)
+
     def test_parallel_sweep_matches_sequential(self):
         # The frequencies are independent; a process pool must return the same
         # S-matrix in the same order as the sequential loop.
         job = dict(BASE)
+        job["solver"] = {"z0": 50.0, "terminal_workers": 8}
         job["sweep"] = {"f_hz": [1e9, 2e9]}
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp) / "sweep.json"
@@ -229,9 +244,12 @@ class JobRun(unittest.TestCase):
             seq = pathlib.Path(tmp) / "seq.s2p"
             par = pathlib.Path(tmp) / "par.s2p"
             auto = pathlib.Path(tmp) / "auto.s2p"
-            run_job(p, out=seq, workers=1)
-            run_job(p, out=par, workers=2)
-            run_job(p, out=auto, workers="auto")
+            rep_seq = run_job(p, out=seq, workers=1)
+            rep_par = run_job(p, out=par, workers=2)
+            rep_auto = run_job(p, out=auto, workers="auto")
+            self.assertEqual(rep_seq["terminal_workers"], 8)
+            self.assertEqual(rep_par["terminal_workers"], 1)
+            self.assertEqual(rep_auto["terminal_workers"], 1)
             _, a, _ = read_touchstone(str(seq))
             _, b, _ = read_touchstone(str(par))
             _, c, _ = read_touchstone(str(auto))

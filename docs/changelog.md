@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-15 - GUI speed presets and parallel terminal-thread cap
+
+- **Parallel sweeps cap terminal threads automatically.** `job._parallel_worker_job`
+  creates a per-worker job copy with `terminal_workers = 1` whenever the
+  frequency pool runs more than one process; a sequential run keeps the
+  configured single-process value (8 by default).  The worker plan log and the
+  report now record the effective `terminal_workers`.
+- **GUI Fast tol preset.** The Solver panel adds **Fast tol (1e-6)**, which sets
+  `solver.tol` to the measured fast GMRES value (`1e-6`; 0.1 mm reference:
+  136.3 s at `1e-9` -> 65.9 s, max `|dS| = 1.6e-7`).  It is opt-in; the default
+  remains `1e-9`, and direct Toeplitz/BTTB/LU paths ignore the tolerance.
+- **GUI Schwarz-RAS selector.** The Solver panel exposes `preconditioner`
+  (`off` default, `schwarz` opt-in) for the validated overlapping RAS
+  preconditioner on large irregular single-plane planar blocks; vias and
+  multi-plane stacks remain out of scope and are refused by the solver.
+  `Project.solver` defaults `preconditioner` to `off`; saved jobs round-trip the
+  value.  Tooltips, GUI help and `docs/gui.md` document the scope and the
+  automatic terminal-thread cap.
+- Verification: `tests/test_gui_state.py` and the targeted parallel-sweep tests
+  **24 passed** (`test_job` parallel helper + sequential/parallel/auto S-matrix
+  equality with the terminal-thread cap).  The published v0.1.4 EXE predates
+  these follow-up controls; a future v0.1.5 rebuild would include them.
+
 ## 2026-12-15 - Fix GitHub Actions CI
 
 - Private `tests.yml` now installs `pytest` (the workflow previously failed in

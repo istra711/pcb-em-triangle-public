@@ -4,6 +4,13 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **GUI speed presets and parallel terminal-thread cap (2026-12-15):**
+  parallel frequency pools automatically cap each worker to
+  `terminal_workers = 1` (sequential runs keep 8); report and worker-plan log
+  show the effective value.  Solver panel adds **Fast tol (1e-6)** preset
+  (opt-in; default remains `1e-9`) and a `preconditioner` selector (`off`
+  default, `schwarz` opt-in for single-plane planar irregular blocks).  Tested
+  with targeted GUI-state and parallel-sweep checks **24 passed**.
 - **GitHub Actions CI (2026-12-15):** private `tests.yml` now installs `pytest`
   and runs the full suite on Ubuntu/Python 3.11/NumPy 2.4: **730 passed,
   10 skipped** (gmsh-only) in **17:46** on `c1f7ad2`.  Fixes: NumPy 2.4

@@ -14,8 +14,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mom2d.cli import build_parser  # noqa: E402
-from mom2d.gui.state import (PortSpec, Project,  # noqa: E402
-                             ProjectError, RectSpec, ViaSpec)
+from mom2d.gui.state import (FAST_SOLVER_TOL, PortSpec, Project,  # noqa: E402
+                             ProjectError, RectSpec, ViaSpec,
+                             gui_preconditioner_value)
 from mom2d.job import build, load_job  # noqa: E402
 from mom2d.step_outline import read_step_outline  # noqa: E402
 
@@ -80,6 +81,34 @@ class GuiState(unittest.TestCase):
         self.assertEqual(job.solver["toeplitz_direct"], "on")
         self.assertEqual(job.solver["toeplitz_max_unknowns"], 20000)
         self.assertEqual(job.solver["terminal_workers"], 8)
+
+    def test_fast_tol_and_preconditioner_defaults_roundtrip(self):
+        p = Project()
+        self.assertEqual(p.solver["tol"], 1e-9)
+        self.assertEqual(p.solver["preconditioner"], "off")
+        self.assertEqual(FAST_SOLVER_TOL, 1e-6)
+        self.assertEqual(gui_preconditioner_value("off"), "off")
+        self.assertEqual(gui_preconditioner_value(""), "off")
+        self.assertEqual(gui_preconditioner_value("schwarz"), "schwarz")
+        self.assertEqual(gui_preconditioner_value("ras"), "schwarz")
+        self.assertEqual(gui_preconditioner_value("schwarz-ras"), "schwarz")
+        p.cell_mm = 0.5
+        p.rects = [RectSpec(0, 0.0, 0.0, 3.0, 1.5)]
+        p.ports = [PortSpec("P1", "line", 0, 0.0, 0.75)]
+        p.solver["tol"] = FAST_SOLVER_TOL
+        p.solver["preconditioner"] = "schwarz"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "job.json"
+            p.save_job(path)
+            raw = json.loads(path.read_text())
+            q = Project.load_job(path)
+            job = load_job(path)
+        self.assertEqual(raw["solver"]["tol"], 1e-6)
+        self.assertEqual(raw["solver"]["preconditioner"], "schwarz")
+        self.assertEqual(q.solver["tol"], 1e-6)
+        self.assertEqual(q.solver["preconditioner"], "schwarz")
+        self.assertEqual(job.solver["tol"], 1e-6)
+        self.assertEqual(job.solver["preconditioner"], "schwarz")
 
     def test_results_are_saved_with_the_project(self):
         p = Project()

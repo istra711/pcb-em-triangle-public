@@ -82,7 +82,8 @@ available as `.[mesh]`.
    spacing, adaptive), **Meshing** (`uniform`, `subgrid`, `auto`, `triangle`
    and the triangle backend) and **Solver** (`Z0`, workers, `n_z`,
    `direct_max`, `nseg`, `maxiter`, `restart`, `tol`, `toeplitz`,
-   `toeplitz max`, `terminal threads`).  The controls are grouped by tab;
+   `toeplitz max`, `terminal threads`, `preconditioner`, `Fast tol (1e-6)`).
+   The controls are grouped by tab;
    the details below explain them in workflow order.  **Fit cell** derives a cell from the
    current copper when a feature is under one cell: at least four cells
    across the smallest rectangle/stroke and fifteen across the largest,
@@ -452,12 +453,22 @@ For a regular strip the defaults already select the fast path: `toeplitz` is
 `auto`, `toeplitz max` is `20000` and `terminal threads` is `8`, so a 0.05 mm
 line (about 9500 unknowns) runs the block-Toeplitz/BTTB solve in roughly half a
 minute instead of falling back to a >30 minute iterative solve.  Lower
-`toeplitz max` if a very large board should stay on the FFT/GMRES path; lower
-`terminal threads` to 1 when several frequencies run in parallel, so the
-worker processes do not oversubscribe the cores.  The direct path needs a
-single-plane raster strip, border-only ports, no fixed loads/sheet and an
-identity transform; otherwise the solver falls back to the dense LU or the
-iterative FFT path.
+`toeplitz max` if a very large board should stay on the FFT/GMRES path.  When
+several frequency worker processes run in parallel the solver automatically
+caps each worker to 1 terminal thread internally (a single-frequency or
+sequential run keeps the configured value, 8 by default), so the GUI default
+does not oversubscribe the cores.  The direct path needs a single-plane raster
+strip, border-only ports, no fixed loads/sheet and an identity transform;
+otherwise the solver falls back to the dense LU or the iterative FFT path.
+
+The **Solver** panel also offers **Fast tol (1e-6)**: it sets `solver.tol` to
+the measured fast GMRES tolerance (0.1 mm reference: 136.3 s at 1e-9 -> 65.9 s
+at 1e-6, max `|dS| = 1.6e-7`).  It is opt-in; the default remains `1e-9`, and
+direct Toeplitz/BTTB/LU solves ignore the tolerance.  **preconditioner** is
+`off` by default; selecting `schwarz` enables the validated overlapping RAS
+preconditioner for large irregular single-plane planar blocks (no vias or
+multi-plane stacks; the job raises a clear error if requested outside that
+scope).
 
 Raster widths are quantised.  Two identical 2.54 mm traces can display as 2 and
 3 cells at a 1.0 mm cell because the cell centres are separated by 7.62 mm,
