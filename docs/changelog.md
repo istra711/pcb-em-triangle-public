@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-15 - Full regression 714 passed; ADR 0014 gate-1 groundwork
+
+- **Full suite after Gates 4/6:** **714 passed in 28:15** (`pytest -q`).
+  The Gate-4/6 smoke checks were repeated after the suite: `check_loss_band.py`
+  PASS, `check_copper_loss_band.py` PASS (0.933-0.986), `check_radiation.py`
+  PASS (raised dipoles -5.0 %/+7.7 % vs image theory), `check_gate4_preconditioner.py`
+  PASS (600-capped -> 39 iterations, >=15.4x), `check_gate7_waves_table.py`
+  PASS (all 8 points, published table matches).
+- **ADR 0014 groundwork (not a shipped multi-epsilon via):** added
+  `tree_loop_basis()` in `src/mom2d/vertical.py` and
+  `tools/check_via_charge_basis.py`.  The vertical chain has one net-current
+  tree mode and divergence-free loop modes; normalising the tree charge
+  (scale 30) reduces `cond(Z)` from **2.48e4 to 75**, the electric/magnetic
+  diagonal ratio from **3.41e4 to 15**, and preserves the physical port
+  inductance at **0.292610 nH** (relative change 2.5e-13).  The tool's first
+  version used the transformed coordinate alone and read a basis-dependent
+  port; the fixed formula is `1/(e^T B (B^T Z B)^-1 B^T e)`.
+  `tests/test_via_charge_basis.py` (3 tests) pins the algebra and port
+  invariance.  The production via path still refuses a via outside layer 0;
+  the full-stack kernel and the consistent weld/cross/port transform are the
+  next ADR 0014 steps (`docs/notes/multi-eps-via-plan.md`).
+- **Release check:** public EXE `release/mom2d-gui-v0.1.1-windows-x64.exe`
+  remains 98.3 MB and its SHA-256 matches the README
+  (`1b997d54...fa67ba`); no release binary was changed in this step.
+
 ## 2026-12-15 - Gate 4 PASS: mask-aware overlapping Schwarz preconditioner
 
 - **Gate 4 closed on measured numbers.**  New `src/mom2d/schwarz.py`

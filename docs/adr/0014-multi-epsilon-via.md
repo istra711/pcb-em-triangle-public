@@ -101,6 +101,29 @@ experiment was the last cheap fix; it is recorded above so it is not repeated.
 3. The 2-eps S-matrix must pass reciprocity (< 1e-9) and passivity (<= 1.02).
 4. The two-material board gate (NEXT 0.07 dB, FEXT 0.78 dB) must not move.
 
+## Gate-1 groundwork (2026-12-15)
+
+A tree/loop decomposition of the vertical tent chain plus charge normalisation
+is now measured and reproducible, without changing the production via path:
+`src/mom2d/vertical.py::tree_loop_basis`, `tools/check_via_charge_basis.py`,
+`tests/test_via_charge_basis.py`.  On the single-epsilon via (`H=0.8 mm`,
+`a=0.1 mm`, `nseg=8`, `n_z=41`, 1 GHz):
+
+| basis / tree scale | `cond(Z)` | electric/magnetic diagonal | port `L` |
+|---|---:|---:|---:|
+| tent | 2.48e4 | 3.41e4 | 0.292610 nH |
+| tree/loop, scale 10 | 75.3 | 134.3 | 0.292610 nH |
+| tree/loop, scale 30 | 75.3 | 15.0 | 0.292610 nH |
+
+The tree/loop split separates the net-current/tree mode (which carries the
+endpoint charge) from the divergence-free loop modes; the tree column is
+charge-normalised.  The physical port readout in the transformed basis is
+`1/(e^T B (B^T Z B)^-1 B^T e)`; using the transformed coordinate alone gives a
+basis-dependent `L` and is wrong.  This is gate-1 groundwork, not a via
+implementation: the full-stack kernel and the consistent weld/cross/port
+transform remain open.  Details and the next four steps are in
+`docs/notes/multi-eps-via-plan.md`.
+
 ## Artifacts
 
 * `baseline-single-eps` at `7ef28be` -- the restore point.
