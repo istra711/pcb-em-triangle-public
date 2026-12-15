@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-15 - Tree/loop vertical basis wired through the job solver
+
+- `assemble_block` accepts `vertical_basis="tree_loop"` (default `"tent"`),
+  `tree_loop_scale` (default 30) and per-via `vertical_groups`.  The helper
+  `_tree_loop_transform` constructs `T_new = T_old @ R` on the reduced columns:
+  each vertical row becomes `B` (`tree_loop_basis`), horizontal rows and welds
+  are carried along, so dense `z`, FFT `transform`, cross blocks, RHS/currents
+  and `via_surface` stay basis-invariant.  Node merges (one vertical welded to
+  several horizontal unknowns) are refused explicitly in both `assemble_block`
+  and the job build.
+- Job option `solver.vertical_basis="tree_loop"` (and `solver.tree_loop_scale`)
+  is parsed and validated before assembly; report records `vertical_basis` and
+  `tree_loop_scale`.  The default tent path is unchanged.
+- Validation (`tests/test_tree_loop_job.py`, 5 tests; targeted via/FFT suite
+  **52 passed in 6:46**; `tools/check_tree_loop_job.py`;
+  `validation/adr0014/tree_loop_job.json`): two-epsilon via job dense S max
+  |diff| **6.109e-15** (rel 6.118e-15), FFT **1.532e-11** (rel 1.535e-11,
+  residual 3.99e-10); vertical `vv` block condition **7.782e3 -> 8.484**.
+  Honest caveat: the reduced mixed block condition is **2.992e4 -> 1.298e7**
+  at scale 30 because tree scaling also scales the horizontal node current at
+  the weld; reported, not gated, default stays tent.
+
 ## 2026-12-15 - Release v0.1.3: Windows GUI EXE with free-space far-field
 
 - **Full suite:** **722 passed in 29:20** (`pytest -q`, 2026-12-15) after the

@@ -119,12 +119,20 @@ invariance.
 
 ## Scope notes
 
-* The production job path uses the tent basis with the full-stack tables; the
-  charge-normalised tree/loop basis is implemented and measured in
-  `vertical.tree_loop_basis` / `tools/check_via_charge_basis.py` (gate 1), but
-  the tree/loop coordinate change is not yet threaded through the weld/cross/port
-  transform.  Its physical invariance is exact; the tent full-stack path already
-  converges to the measured gates.
+* The default production job path uses the tent basis with the full-stack
+  tables.  The charge-normalised tree/loop basis (`vertical.tree_loop_basis`)
+  is now opt-in in the job solver via `solver.vertical_basis="tree_loop"`
+  (`solver.tree_loop_scale`, default 30): `assemble_block` applies
+  `T_new = T_old @ R` on the reduced one-to-one vertical columns, so dense `z`,
+  FFT `transform`, cross blocks, welds and port readouts stay consistent.
+  Node merges with one vertical welded to several horizontal unknowns are
+  refused explicitly.  Measured on the two-epsilon via job
+  (`tools/check_tree_loop_job.py`): dense/FFT S-parameter max |diff| 6.1e-15 /
+  1.5e-11 vs tent, vertical `vv` block condition 7.78e3 -> 8.48.  The reduced
+  mixed block condition rises 2.99e4 -> 1.30e7 at scale 30 because the tree
+  mode also scales the horizontal rooftop current attached at the welded node;
+  this is reported, not hidden, and the tent full-stack path remains the
+  default and already converges to the measured gates.
 * The same-layer single-epsilon path remains on the old `prepare_vertical`
   code, unchanged.
 * No change to the horizontal two-material kernel; gate 4 stays exact.

@@ -1,0 +1,207 @@
+{
+  "generated": "2026-12-15T15:36:17",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.5",
+    "numpy": "1.26.4"
+  },
+  "config": {
+    "version": 1,
+    "stackup": {
+      "layers": [
+        {
+          "h_mm": 0.4,
+          "eps_r": 4.4,
+          "tan_d": 0.0
+        },
+        {
+          "h_mm": 0.4,
+          "eps_r": 2.2,
+          "tan_d": 0.0
+        }
+      ],
+      "top": "open",
+      "bottom": "pec"
+    },
+    "grid": {
+      "cell_mm": 0.5,
+      "margin_mm": 1.0
+    },
+    "copper": {
+      "0": [
+        {
+          "x0_mm": 0.0,
+          "y0_mm": 1.0,
+          "x1_mm": 6.0,
+          "y1_mm": 2.0
+        }
+      ]
+    },
+    "vias": [
+      {
+        "layer": 0,
+        "x_mm": 3.0,
+        "y_mm": 1.5,
+        "r_mm": 0.1
+      }
+    ],
+    "ports": [
+      {
+        "name": "P1",
+        "type": "line",
+        "layer": 0,
+        "x_mm": 0.0,
+        "y_mm": 1.5
+      },
+      {
+        "name": "P2",
+        "type": "line",
+        "layer": 0,
+        "x_mm": 6.0,
+        "y_mm": 1.5
+      }
+    ],
+    "sweep": {
+      "f_hz": [
+        1000000000.0
+      ]
+    },
+    "solver": {
+      "z0": 50.0,
+      "horizontal": "dense",
+      "n_z": 5,
+      "nseg": 2,
+      "direct_max": 0,
+      "toeplitz_direct": "off",
+      "vertical_basis": "tent"
+    }
+  },
+  "frequency_hz": 1000000000.0,
+  "results": {
+    "dense_tent": {
+      "s_real": [
+        [
+          0.011714546968390138,
+          0.9743270370522364
+        ],
+        [
+          0.9743270370522371,
+          0.01228764747029265
+        ]
+      ],
+      "s_imag": [
+        [
+          0.05360215091770221,
+          -0.218332617646639
+        ],
+        [
+          -0.21833261764663894,
+          0.053473545091384356
+        ]
+      ],
+      "cond_z": 29915.20337534268,
+      "solver_residual": 0.0,
+      "n_horizontal": 38,
+      "n_vertical": 3,
+      "unknowns": 40,
+      "transform_nnz": 41,
+      "vertical_vv_cond_tent": 7781.574138383225,
+      "vertical_vv_cond_tree_loop": 8.484350723472442
+    },
+    "dense_tree_loop": {
+      "s_real": [
+        [
+          0.011714546968392137,
+          0.9743270370522351
+        ],
+        [
+          0.9743270370522351,
+          0.012287647470293983
+        ]
+      ],
+      "s_imag": [
+        [
+          0.05360215091770785,
+          -0.21833261764664466
+        ],
+        [
+          -0.21833261764664472,
+          0.053473545091390184
+        ]
+      ],
+      "cond_z": 12981939.367153686,
+      "solver_residual": 0.0,
+      "n_horizontal": 38,
+      "n_vertical": 3,
+      "unknowns": 40,
+      "transform_nnz": 46
+    },
+    "dense_max_abs_s_diff": 6.109253766072344e-15,
+    "dense_max_rel_s_diff": 6.118492607309134e-15,
+    "fft_tent": {
+      "s_real": [
+        [
+          0.01171454696818941,
+          0.9743270370773869
+        ],
+        [
+          0.9743270370522348,
+          0.012287647445165417
+        ]
+      ],
+      "s_imag": [
+        [
+          0.05360215091773723,
+          -0.2183326176571904
+        ],
+        [
+          -0.21833261764663933,
+          0.053473545101926256
+        ]
+      ],
+      "cond_z": null,
+      "solver_residual": 9.66467454296431e-10,
+      "n_horizontal": 38,
+      "n_vertical": 3,
+      "unknowns": 40,
+      "transform_nnz": 41
+    },
+    "fft_tree_loop": {
+      "s_real": [
+        [
+          0.011714546968413897,
+          0.9743270370636801
+        ],
+        [
+          0.9743270370522573,
+          0.012287647458863793
+        ]
+      ],
+      "s_imag": [
+        [
+          0.053602150917622396,
+          -0.21833261765033868
+        ],
+        [
+          -0.2183326176465666,
+          0.05347354509510787
+        ]
+      ],
+      "cond_z": null,
+      "solver_residual": 3.994519428010869e-10,
+      "n_horizontal": 38,
+      "n_vertical": 3,
+      "unknowns": 40,
+      "transform_nnz": 46
+    },
+    "fft_max_abs_s_diff": 1.5323926229904253e-11,
+    "fft_max_rel_s_diff": 1.5347100143521578e-11
+  },
+  "gates": {
+    "dense_invariance": true,
+    "fft_invariance": true,
+    "vertical_block_condition_10x": true,
+    "pass": true
+  },
+  "note": "Dense and FFT S-parameters are invariant under the tree/loop basis change.  The vertical vv block condition drops by >10x; the reduced mixed block condition depends on the tree scaling relative to the horizontal node attached by the weld and is measured/reported, not gated."
+}

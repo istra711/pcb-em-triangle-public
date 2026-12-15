@@ -176,15 +176,21 @@ All robustness cases PASS.  Tests: `tests/test_plane_range.py` (multi-layer
 range/reciprocity), `tests/test_multidielectric_via.py` (2-eps inductance and
 job S reciprocity/passivity), `tests/test_via_charge_basis.py`.
 
-**Scope and honesty.**  The production simulation path keeps the tent basis and
-its full-stack tables; the charge-normalised tree/loop basis is implemented and
-gated in `src/mom2d/vertical.py` / `tools/check_via_charge_basis.py` as the
-conditioning basis, while the tree/loop coordinate change is not yet threaded
-through the weld/cross/port transform in the job solver.  Gate 1 is therefore a
-measured basis result rather than a claim that every production via solve uses
-tree/loop coordinates.  The strict 5 % gate is on the equal two-layer 4.4/2.2
-reference stack; unequal and three-layer cases are covered by the robustness
-matrix above.
+**Scope and honesty.**  The default simulation path keeps the tent basis and
+its full-stack tables.  The charge-normalised tree/loop basis is implementable
+as an opt-in job option (`solver.vertical_basis="tree_loop"`,
+`solver.tree_loop_scale=30`), wired through `assemble_block` as
+`T_new = T_old @ R` on the reduced one-to-one vertical columns; dense/FFT
+S-parameters are invariant to 6.1e-15 / 1.5e-11 (`tools/check_tree_loop_job.py`),
+the vertical `vv` block condition drops 7.78e3 -> 8.48, and node merges with
+one vertical welded to several horizontal unknowns are refused.  On the mixed
+welded block the tree scaling also scales the horizontal node current, so the
+reduced full-block condition rises 2.99e4 -> 1.30e7 at scale 30; this is
+measured and reported rather than claimed as a full-solver speedup.  Gate 1
+remains a measured vertical-basis result; the tent full-stack path is the
+default.  The strict 5 % gate is on the equal two-layer 4.4/2.2 reference
+stack; unequal and three-layer cases are covered by the robustness matrix
+above.
 
 ## Artifacts
 

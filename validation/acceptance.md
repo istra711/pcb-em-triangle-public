@@ -56,8 +56,24 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   (`tools/check_multidielectric_robustness.py`, `validation/adr0014/robustness.json`):
   equal-eps thickness splits identical (L 0.29560/0.29584 nH), unequal 2-layer
   L 0.312347 nH, 3-layer L 0.279376 nH, signal via to inner layer reciprocity
-  1.64e-7, column power 1.000008 — PASS.  Raw data
+  1.64e-7, column power 1.000008 - PASS.  Raw data
   `validation/adr0014/multidielectric_via.json`.
+- **Tree/loop vertical basis wired through the job solver (2026-12-15):**
+  `solver.vertical_basis="tree_loop"` (default `"tent"`, scale
+  `solver.tree_loop_scale=30`) applies `T_new = T_old @ R` on the reduced
+  one-to-one vertical columns in `via_assembly.assemble_block`, covering dense
+  `z` and FFT `transform`, weld/cross/port readout and `via_surface`; node
+  merges (one vertical welded to several horizontal unknowns) are refused.
+  Dense S max |diff| **6.109e-15** (rel 6.118e-15), FFT **1.532e-11**
+  (rel 1.535e-11, residual 3.99e-10) on the two-epsilon via job; vertical `vv`
+  block condition **7.782e3 -> 8.484**, reduced mixed-block condition
+  **2.992e4 -> 1.298e7** at scale 30 (reported, not gated; tree scaling also
+  scales the welded horizontal node current).  Tool:
+  `tools/check_tree_loop_job.py`; raw data
+  `validation/adr0014/tree_loop_job.json`; tests
+  `tests/test_tree_loop_job.py` (5 tests) plus targeted via/FFT regression
+  **52 passed in 6:46**.  Gate: PASS for S-invariance and vertical-block
+  conditioning.
 
 ## Gate 0 — Contracts
 

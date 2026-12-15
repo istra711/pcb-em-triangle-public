@@ -214,6 +214,10 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   2-eps two-port reciprocity **2.73e-11**, max column power **0.999993**;
   tree/loop basis reduces vertical condition ratio 3.41e4 -> 15 with same-layer
   L unchanged; robustness matrix (unequal/3-layer/inner signal via) PASS.
+  The tree/loop basis is opt-in in the job solver (`solver.vertical_basis =
+  "tree_loop"`, default tent): dense/FFT S-parameters are invariant to
+  **6.1e-15 / 1.5e-11**, the vertical block condition drops **7.78e3 -> 8.48**,
+  and one-to-many node merges are refused; the default tent path is unchanged.
 
 ---
 
@@ -223,7 +227,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 |---|---|
 | [`docs/`](docs/) | Architecture Decision Records ([`docs/adr/`](docs/adr/)), Gate 7 reports (ODT/PDF, DE/EN), implementation reports, design notes, GUI manual, figures |
 | [`validation/`](validation/) | Acceptance gates (`acceptance.md`), openEMS reference data, Gate 7 raw JSON results, benchmark JSON, historical reports |
-| [`tests/`](tests/) | test suite sources (82 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
+| [`tests/`](tests/) | test suite sources (84 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
 | [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.3-windows-x64.exe`) |
