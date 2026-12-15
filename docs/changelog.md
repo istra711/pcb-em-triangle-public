@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-15 - Fix GitHub Actions CI
+
+- Private `tests.yml` now installs `pytest` (the workflow previously failed in
+  ~25 s with `No module named pytest`), uses `actions/checkout@v5` and
+  `actions/setup-python@v6` (removes the Node.js 20 deprecation warning), and
+  allows 90 minutes for the suite.
+- NumPy 2.4 compatibility: `postprocess._trapz` uses `np.trapezoid` when
+  present and falls back to `np.trapz` on NumPy 1.x; far-field/radiation tools
+  and tests use the same helper.  `test_fft_ports_path` checks dense-matrix
+  symmetry with a scale-aware tolerance (the old absolute `1e-15` was below
+  Linux BLAS rounding for entries ~775, relative ~1.5e-16).
+- Public export workflow: the copied solver pytest workflow cannot run because
+  `src/` is intentionally excluded from the public repository; it is replaced
+  by a lightweight `public-export-check` validating that README links the
+  single release EXE with matching SHA-256 and that no `src/` directory is
+  present.  Public CI run: **success** in 11 s.
+- Private CI run on commit `c1f7ad2` (Linux, Python 3.11, NumPy 2.4):
+  **730 passed, 10 skipped** (gmsh-only tests skipped) in **17:46**.
+
+## 2026-12-15 - Release v0.1.4: Windows GUI EXE with tree/loop, layered far-field and Currents tab
+
+- Version bumped to **0.1.4** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- Built via `packaging/build_windows_exe.ps1` into project-local
+  `gui_exe_release_v0.1.4/`: **98.4 MB** (103,183,767 bytes) single-file
+  PyInstaller EXE, SHA-256
+  `93397e1addd450e36f15f317dbd8aecaf7f9c80d912a26ad2a17e1bda2eeecb1`.
+  This release includes the opt-in Tree/Loop job basis, layered top-interface
+  far-field/PEC validation, and the surface-current maps with NPZ/CSV/PNG
+  export and GUI **Currents** tab introduced after v0.1.3.
+- Frozen-EXE smoke test: `-m mom2d.cli --version` -> `mom2d 0.1.4`;
+  `run --check` exit 0; two-epsilon via job solve with `--currents` exit 0
+  (residual **9.66e-10**, reciprocity **2.73e-11**, column power **0.999993**,
+  currents NPZ available with 2 ports/layer 0/3 vertical elements, peak
+  `|J| = 12.712 A/m`, loaded successfully by `load_current_maps`).
+- Public export updated: `release/mom2d-gui-v0.1.4-windows-x64.exe` replaces
+  v0.1.3; README link, size, version notes and SHA-256 updated. Gate 7
+  solver-test page remains English and no GitHub Releases were created.
+
 ## 2026-12-15 - Surface-current maps, NPZ export and GUI Currents tab
 
 - **Full suite after surface-current maps and GUI Currents tab:** **740 passed

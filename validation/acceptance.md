@@ -4,6 +4,21 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **GitHub Actions CI (2026-12-15):** private `tests.yml` now installs `pytest`
+  and runs the full suite on Ubuntu/Python 3.11/NumPy 2.4: **730 passed,
+  10 skipped** (gmsh-only) in **17:46** on `c1f7ad2`.  Fixes: NumPy 2.4
+  `np.trapezoid`/`np.trapz` compatibility in `postprocess` and far-field tools;
+  scale-aware FFT dense symmetry tolerance (old absolute `1e-15` below Linux
+  BLAS rounding).  Public export workflow replaced by `public-export-check`
+  (README/release-EXE SHA-256/no `src/`): **success**.
+- **Release v0.1.4 (2026-12-15):** Windows GUI EXE rebuilt at **98.4 MB**
+  (103,183,767 bytes), SHA-256
+  `93397e1addd450e36f15f317dbd8aecaf7f9c80d912a26ad2a17e1bda2eeecb1`,
+  including Tree/Loop job basis, layered far-field and surface-current maps /
+  GUI Currents tab. Frozen-EXE smoke: version 0.1.4; `run --check` exit 0;
+  2-eps via solve with `--currents` residual **9.66e-10**, reciprocity
+  **2.73e-11**, column power **0.999993**, currents NPZ available and valid.
+  Public export replaces v0.1.3 with v0.1.4.
 - **Full suite after surface-current maps and GUI Currents tab:** **740 passed
   in 30:57** (`pytest -q`, 2026-12-15; 731 before the surface-current maps).
 - **Surface-current maps and GUI Currents tab (2026-12-15):**
