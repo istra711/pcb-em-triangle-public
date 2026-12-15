@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-15 - Gate 6 PASS: band/tan_d loss, corrected copper alpha_c, raised-dipole radiation
+
+- **Complex propagation constant from the current profile.** `mode_port.py`
+  gains `gamma_from_profile` (`beta_from_profile` wraps it): fits the two-wave
+  recurrence `I[k+1]+I[k-1] = S I[k]` and returns `gamma = -ln(q)/cell` with
+  `Re gamma >= 0`, so attenuation is measured without a port.
+- **Dielectric band / tan_d (`tools/check_loss_band.py`).** Homogeneous
+  stripline between analytic PEC planes (`eps_r=3.66`), `tan_d = 0, 0.01,
+  0.02, 0.04` at 1/2/5/10 GHz: lossless alpha 0.0000; all 12 lossy points
+  ratio **1.000** against exact `alpha_d = (k0/2) sqrt(eps_r) tan_d` (PASS,
+  16/16).  `check_stripline_pec.build` now accepts `tan_delta`.
+- **Copper + dielectric band (`tools/check_copper_loss_band.py`).** The old
+  two-length checks fail at 2-10 GHz on launch normalisation (dielectric ratios
+  1.965/3.811/−0.122) and used `alpha_c = R_s/(Z0 w)`, a factor 2 too high:
+  `P_loss = 0.5 R_s I^2/w`, `P = 0.5 Z0 I^2` give `alpha_c = R_s/(2 Z0 w)`.
+  New port-free series-gap microstrip with `sheet_z` on the dense assembly
+  (`ncell=160`, window 24..56, `tan_d=0.02`): ratios **0.984 / 0.986 / 0.980
+  / 0.933** at 1/2/5/10 GHz against `alpha_d + alpha_c` (PASS within 10 %).
+  Scope: PEC ground, uniform one-row wide-strip `alpha_c`; ground impedance
+  boundary stays covered by `tests/test_impedance_ground.py`.
+- **Radiation against image theory (`tools/check_radiation.py`).** Extended
+  with raised dipoles in air above analytic PEC at `h=lambda/4` and `h=lambda/2`
+  at 5 GHz, compared with the upper-hemisphere image integral for a horizontal
+  half-wave dipole: `R/R_free = 1.113` vs 1.171 (−5.0 %) and `1.018` vs 0.945
+  (+7.7 %) (both PASS within 10 %); free-space 71.589 ohm, slab image
+  suppression 0.0177 ohm remain PASS.
+- **Tests:** new `tests/test_gate6.py` (5 tests: synthetic lossy gamma profile,
+  validation, factor-2 copper formula, dielectric reference, image integral);
+  targeted Gate-6 + mode/conductor/line/impedance-ground tests **29 passed**.
+  `check_stripline_pec.py` still PASS.
+- **Docs:** Gate 6 status in `validation/acceptance.md` is **PASS** with the
+  measurement table; old `check_loss_gate.py` / `check_copper_loss.py` remain
+  historical.
+
 ## 2026-12-15 - Phase 0 after ADR 0016 and Phase 1 Gate 5 (neutral local pads)
 
 - **Full suite:** 702 passed in 26:32 after the ADR 0016 changes.

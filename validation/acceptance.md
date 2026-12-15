@@ -869,7 +869,85 @@ claim that the **coarse** mesh already reaches it (it reads +3.3-3.4 %).
 
 ## Gate 6 — Loss and radiation
 
-**Status: PARTIAL — dielectric loss gated, copper loss and radiation absent.**
+**Status: PASS (2026-12-15).** Dielectric loss is gated over 1–10 GHz and
+`tan_d` = 0.01–0.04; dielectric + strip-sheet attenuation is gated over
+1–10 GHz; raised-dipole radiation above PEC matches image theory at
+`h = lambda/4` and `h = lambda/2`.  The historical single-frequency entries
+below are kept as record.
+
+### Gate 6 closure: band / tan_d loss and radiation (2026-12-15)
+
+The old two-length checks (`tools/check_loss_gate.py`,
+`tools/check_copper_loss.py`) pass only at 1 GHz.  Over the band they read
+dielectric ratios 0.952 / 1.965 / 3.811 / −0.122 at 1 / 2 / 5 / 10 GHz and
+copper+impedance-ground ratios 0.993 / 1.617 / 2.915 / −0.237: the launch
+normalisation `|S21|/sqrt(1-|S11|^2)` does not cancel a via/frill launch that
+radiates or excites other modes.  The old closed form was also a factor 2 too
+high: `P_loss = (1/2) R_s I^2 / w` and `P = (1/2) Z0 I^2` give
+`alpha_c = P_loss/(2P) = R_s/(2 Z0 w)`, not `R_s/(Z0 w)`.  Both old checks are
+kept as historical record, not as the band gate.
+
+**Dielectric loss, frequency and `tan_d` (`tools/check_loss_band.py`).**
+Homogeneous stripline (`eps_r = 3.66`, cell 0.25 mm, `ncell = 80`, order 5)
+between two analytic PEC planes; complex `gamma` from the strip current
+profile (`mom2d.mode_port.gamma_from_profile`), no port normalisation.  Exact
+TEM reference `alpha_d = (k0/2) sqrt(eps_r) tan_d` [Np/m].
+
+| f / GHz | `tan_d` | alpha measured | alpha exact | ratio | lossless alpha (`tan_d=0`) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.01 / 0.02 / 0.04 | 0.2005 / 0.4010 / 0.8019 | 0.2005 / 0.4010 / 0.8019 | 1.000 | 0.0000 |
+| 2 | 0.01 / 0.02 / 0.04 | 0.4010 / 0.8020 / 1.6037 | 0.4010 / 0.8019 / 1.6038 | 1.000 | 0.0000 |
+| 5 | 0.01 / 0.02 / 0.04 | 1.0026 / 2.0051 / 4.0096 | 1.0024 / 2.0048 / 4.0096 | 1.000 | 0.0000 |
+| 10 | 0.01 / 0.02 / 0.04 | 2.0050 / 4.0098 / 8.0184 | 2.0048 / 4.0096 / 8.0192 | 1.000 | 0.0000 |
+
+All 16 combinations PASS (12 lossy ratios 1.000 within 10 %; four lossless
+points `alpha = 0.0000` ≤ 0.005 Np/m).
+
+**Dielectric + strip copper over the band (`tools/check_copper_loss_band.py`).**
+Series-gap microstrip `w = 0.40 mm`, `h = 0.80 mm`, `eps_r = 4.4`, `tan_d =
+0.02`, `Z0(Ham) = 95.41 ohm`, `eps_eff(Ham) = 3.057`, PEC ground, one-row
+strip with `sheet_z = (1+j) R_s` on the dense assembly, cell 0.40 mm,
+`ncell = 160`, order 5, current-profile window 24..56 (away from open end and
+gap).  Reference `alpha_d(Hammerstad) + alpha_c`, with the corrected
+`alpha_c = R_s/(2 Z0 w)`.
+
+| f / GHz | alpha measured | alpha_d | alpha_c | alpha ref | ratio | beta |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.4205 | 0.3191 | 0.1081 | 0.4272 | **0.984** | 36.74 |
+| 2 | 0.7799 | 0.6382 | 0.1529 | 0.7910 | **0.986** | 73.41 |
+| 5 | 1.8009 | 1.5955 | 0.2417 | 1.8372 | **0.980** | 182.69 |
+| 10 | 3.2944 | 3.1909 | 0.3418 | 3.5327 | **0.933** | 362.24 |
+
+All 4 frequencies PASS within 10 %.  Scope: the ground is a PEC (the
+`bottom="impedance"` ground boundary is covered separately by
+`tests/test_impedance_ground.py`), and the wide-strip `alpha_c` uses the
+discretised one-row strip's uniform current.  The 160-cell line is required:
+the 80-cell fit window lies too close to the gap at 10 GHz and reads 3.458
+(ratio 0.979) instead of the converged 3.294.
+
+**Radiation against image theory (`tools/check_radiation.py`).** Horizontal
+half-wave dipole at 5 GHz, cell 1 mm.  Free space: resonance 28.1 cells
+(0.469 lambda), `R = 71.589 ohm`.  On 0.254 mm RO4350B: resonance 17.1 cells
+(0.608x), `R = 0.0177 ohm` (ratio 2.5e-4 against free space), so the thin
+substrate image suppresses radiation.  Raised in air over an analytic PEC:
+
+| height | resonance | R / ohm | R / R_free | image theory | error | result |
+|---|---:|---:|---:|---:|---:|---|
+| `lambda/4` | 27.0 cells | 79.697 | 1.113 | 1.171 | −5.0 % | PASS |
+| `lambda/2` | 28.9 cells | 72.908 | 1.018 | 0.945 | +7.7 % | PASS |
+
+The image-theory reference is the upper-hemisphere integral for a horizontal
+half-wave dipole plus its opposite image: `P_raised/P_free = 2 <sin^2(kh
+cos theta)>`, averaged over elevation and azimuth with the dipole pattern
+(1.171 at `lambda/4`, 0.945 at `lambda/2`; `image_dipole_factor` in
+`tools/check_radiation.py`).  Both raised cases PASS within 10 %.  This gates
+input radiation resistance at resonance; a full far-field pattern / efficiency
+extractor remains unimplemented in `postprocess.py`.
+
+`tests/test_gate6.py` covers `gamma_from_profile`, the factor-2 copper
+formula, the dielectric reference and the image-theory integral.
+
+---
 
 `tan delta` has been carried in the kernel since phase 3 (`eps = eps0 eps_r (1 -
 j tan d)`) and had never been measured. `tools/check_loss_gate.py` measures the

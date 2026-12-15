@@ -44,7 +44,7 @@ H_MSL = 0.254e-3
 H_SL = 0.512e-3
 
 
-def build(f, ncell=80, ny=2, margin=6, order=5):
+def build(f, ncell=80, ny=2, margin=6, order=5, tan_delta=0.0):
     t_total = H_MSL + 2.0 * H_SL
     z_sl = t_total - H_SL
     nrow = ny + 2 * margin
@@ -60,7 +60,8 @@ def build(f, ncell=80, ny=2, margin=6, order=5):
              for iy in rows for edge in (1, g, g + 1, ncell - 1)]
     space = RooftopSpace(CellSet(grid=grid, occupancy=occ),
                          terminals=tuple(terms))
-    green = LayeredGreen(Stackup((Layer("d", t_total, eps_r=EPS_R),)),
+    green = LayeredGreen(Stackup((Layer("d", t_total, eps_r=EPS_R,
+                                       tan_delta=float(tan_delta)),)),
                          top="pec", bottom="pec")
     block = assemble_block(space, [], green, f,
                            layer_z_m={0: 0.0, 1: H_MSL, 2: z_sl},

@@ -68,7 +68,7 @@ commercial EDA product.
 | 3 | Layered Green's function kernel | **PASS** (complex images dropped) |
 | 4 | FFT acceleration | **PARTIAL** — FFT matvec matches dense to **8e-16**; preconditioner open |
 | 5 | Ports and S-parameters | **PASS (single-epsilon stack)** — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports (2026-12-15); multi-dielectric via deferred (ADR 0014) |
-| 6 | Loss and radiation | **PARTIAL** — dielectric loss ratio **0.951**, copper **0.993**; radiation only partly exercised |
+| 6 | Loss and radiation | **PASS** (2026-12-15) — dielectric band/`tan_d` ratios **1.000**; dielectric + copper **0.933–0.986** over 1–10 GHz; raised dipoles above PEC within 10 % of image theory (−5.0 % / +7.7 %) |
 | 7 | End-to-end stripline → via → microstrip | **PASS at 1–10 GHz** against the openEMS reference (ADR 0016, 2026-12-14) |
 
 The current Gate 7 table, raw JSON results and all previous findings are in
@@ -191,7 +191,11 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 - **FFT vs. dense:** the FFT operator agrees with the dense reference to
   `1e-15` on the transition and `1e-12` on the finite-ground fixture.
 - **Gate 5/6 numbers:** microstrip `Z0` is +0.6 % against Hammerstad at
-  0.125 mm / 4 rows; dielectric and copper loss ratios are 0.951 and 0.993.
+  0.125 mm / 4 rows; dielectric attenuation matches exact `alpha_d` at
+  1/2/5/10 GHz for `tan_d` = 0.01/0.02/0.04 (ratio 1.000, 16/16 PASS);
+  dielectric + copper attenuation is 0.984 / 0.986 / 0.980 / 0.933 of
+  `alpha_d + R_s/(2 Z0 w)` at 1/2/5/10 GHz; raised dipole resistance above
+  PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`.
 
 ---
 
