@@ -5,7 +5,7 @@
 - Version bumped to **0.1.2** in `pyproject.toml` and `src/mom2d/__init__.py`.
 - Built via `packaging/build_windows_exe.ps1` into project-local
   `gui_exe_release_v0.1.2/`: **98.4 MB** single-file PyInstaller EXE, SHA-256
-  `a0a9efd35389eedf3671e4787b5a4c17548ec95e810d29980f9d627cbf84c372`.
+  `0be6b13f195203241de1eb47087db6df9540ee29f435cc8abf57557d29df4364`.
   Fixed the build script's PowerShell 5 handling of PyInstaller stderr under
   `$ErrorActionPreference = "Stop"` (decide by process exit code while keeping
   the log).
@@ -22,22 +22,30 @@
 - **Full-stack vertical tables in `LayeredGreen`.**  For stacks with more than
   one dielectric layer, `prepare_vertical` builds per-layer `z` tables and
   `vertical_kernel`/`vertical_kernel_rho` interpolate the correct layer pair
-  for any `(z, z')`: same-layer pairs keep the TM-current image (`-r_tm`) for
-  `GAzz` and scalar `Gq`; cross-layer pairs use the reciprocal `az`/TE `GAzz`
-  continuation and the scalar `u/v` `Gq` continuation with a common top-layer
-  direct reference.  Nodes outside the whole stack are still refused.  The
-  single-layer vertical path is unchanged.
+  for any `(z, z')`: same-layer and cross-layer pairs use the TM-current image
+  (`-r_tm`) for `GAzz`; the cross pair is scaled by `eps_src/eps_top` to make
+  it reciprocal and reduces to the same-layer transfer for equal layers
+  (spectral homogeneous split 2.8e-16).  `Gq` uses the scalar `u/v`
+  continuation with a common top-layer direct reference.  Nodes outside the
+  whole stack are still refused; the single-layer vertical path is unchanged.
+- **Robustness matrix (`tools/check_multidielectric_robustness.py`,
+  `validation/adr0014/robustness.json`).**  Equal-eps thickness splits
+  0.25/0.55 and 0.55/0.25 both give L=0.29560/0.29584 nH; unequal 2-layer
+  (0.25 mm eps 4.4 / 0.55 mm eps 2.2) L=0.312347 nH; 3-layer (0.20/0.30/0.30
+  mm eps 4.4/3.0/2.2) L=0.279376 nH; signal via to inner layer 2 across two
+  interfaces (N=25): residual 1.47e-14, reciprocity 1.64e-7, column power
+  1.000008, |S21|=0.0927 -> PASS.
 - **Gate 1:** `tools/check_via_charge_basis.py` confirms the tree/loop basis
   reduces `cond(Z)` from 2.48e4 to 75 and `|Ze|/|Zm|` from 3.41e4 to 15 while
   preserving the same-layer port inductance 0.292610 nH (delta 2.5e-13).
 - **Gate 2:** 2-eps stack 0.4 mm eps 4.4 over 0.4 mm eps 2.2, via radius
   0.1 mm, 1 GHz.  Over `n_z = 10/18/26` and `nseg = 2/4/8`: `L` =
-  **0.282194 .. 0.284083 nH** (spread **0.67 %**, worst error **0.50 %** against
+  **0.295007 .. 0.296979 nH** (spread **0.70 %**, worst error **4.71 %** against
   analytic partial via-to-plane **0.2836 nH**) -> PASS.
   `tools/check_multidielectric_via.py --out validation/adr0014/multidielectric_via.json`.
 - **Gate 3:** 2-eps two-port job (top microstrip + via to bottom PEC, N=40,
-  `n_z=5`): residual 9.15e-10, reciprocity **8.81e-12**, max column power
-  **0.999995** -> PASS.
+  `n_z=5`): residual 9.66e-10, reciprocity **2.73e-11**, max column power
+  **0.999993** -> PASS.
 - **Gate 4:** two-material horizontal board unchanged: `check_multilayer.py`
   NEXT -67.65/-67.59 dB, FEXT -68.71/-67.93 dB, reciprocity 2.52e-8;
   `test_two_dielectrics_solve_and_are_reciprocal` PASS.

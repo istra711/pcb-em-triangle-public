@@ -19,7 +19,7 @@ The prebuilt EXE is located in the **`release/` folder** of this repository:
 [`release/mom2d-gui-v0.1.2-windows-x64.exe`](release/mom2d-gui-v0.1.2-windows-x64.exe)
 (98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `a0a9efd35389eedf3671e4787b5a4c17548ec95e810d29980f9d627cbf84c372`).
+SHA-256 `0be6b13f195203241de1eb47087db6df9540ee29f435cc8abf57557d29df4364`).
 Version 0.1.2 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
 radiation checks, and the ADR 0014 multi-dielectric via support.
 Open an example job from
@@ -69,7 +69,7 @@ commercial EDA product.
 | 2 | Free-space full wave (Sommerfeld, dipole) | **PASS** |
 | 3 | Layered Green's function kernel | **PASS** (complex images dropped) |
 | 4 | FFT acceleration | **PASS** (2026-12-15) — FFT matvec matches dense to **8e-16**; mask-aware overlapping Schwarz RAS preconditioner: irregular 3496-unknown benchmark, plain GMRES not converged in 600 iterations → **39 iterations** (residual 8.0e-7), **≥15.4× fewer** |
-| 5 | Ports and S-parameters | **PASS** (2026-12-15) — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports; multi-dielectric vias implemented per ADR 0014 (2-eps via L **0.282–0.284 nH** vs 0.2836 analytic; 2-eps S reciprocity **8.8e-12**, column power **0.999995**) |
+| 5 | Ports and S-parameters | **PASS** (2026-12-15) — `Z0` **+0.6 %** vs. Hammerstad; plain-line/open-stub checks pass; neutral local-ground pad ports; multi-dielectric vias implemented per ADR 0014 (2-eps via L **0.295–0.297 nH** vs 0.2836 analytic; 2-eps S reciprocity **2.7e-11**, column power **0.999993**; robustness matrix PASS) |
 | 6 | Loss and radiation | **PASS** (2026-12-15) — dielectric band/`tan_d` ratios **1.000**; dielectric + copper **0.933–0.986** over 1–10 GHz; raised dipoles above PEC within 10 % of image theory (−5.0 % / +7.7 %) |
 | 7 | End-to-end stripline → via → microstrip | **PASS at 1–10 GHz** against the openEMS reference (ADR 0016, 2026-12-14) |
 
@@ -204,12 +204,13 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   dielectric + copper attenuation is 0.984 / 0.986 / 0.980 / 0.933 of
   `alpha_d + R_s/(2 Z0 w)` at 1/2/5/10 GHz; raised dipole resistance above
   PEC matches image theory within 10 % at `h = lambda/4` and `lambda/2`.
-- **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables and
-  scalar/vector cross-layer continuations; 2-eps via inductance
-  **0.282194–0.284083 nH** across `n_z=10/18/26`, `nseg=2/4/8` (0.50 % worst
-  error vs 0.2836 nH analytic, 0.67 % spread); 2-eps two-port reciprocity
-  **8.81e-12**, max column power **0.999995**; tree/loop basis reduces
-  vertical condition ratio 3.41e4 -> 15 with same-layer L unchanged.
+- **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
+  reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
+  2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,
+  `nseg=2/4/8` (4.71 % worst error vs 0.2836 nH analytic, 0.70 % spread);
+  2-eps two-port reciprocity **2.73e-11**, max column power **0.999993**;
+  tree/loop basis reduces vertical condition ratio 3.41e4 -> 15 with same-layer
+  L unchanged; robustness matrix (unequal/3-layer/inner signal via) PASS.
 
 ---
 

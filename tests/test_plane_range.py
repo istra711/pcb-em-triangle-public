@@ -2,8 +2,9 @@
 
 The horizontal kernel spans the stack since ADR 0008.  The vertical table used
 to be single-layer only; ADR 0014 now builds per-layer tables for multi-layer
-stacks (same-layer `-r_tm`, cross-layer `az`/TE for ``GAzz`` and the scalar
-``u/v`` continuation for ``Gq``).  Nodes outside the whole stack are still
+stacks (same-layer and cross-layer `-r_tm` for ``GAzz``, scaled by
+``eps_src/eps_top`` across layers, and the scalar ``u/v`` continuation for
+``Gq``).  Nodes outside the whole stack are still
 refused; the old clipped regime remains gone.
 """
 

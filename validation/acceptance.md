@@ -43,15 +43,19 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   near-field band remain rejected negative results.  See Gate 4 and
   `validation/gate4/schwarz_benchmark.json`.
 - **ADR 0014 closure (2026-12-15):** per-layer full-stack vertical tables
-  (`LayeredGreen.prepare_vertical`: same-layer `-r_tm`, cross-layer `az`/TE
-  `GAzz`, scalar `u/v` `Gq`) plus the charge-normalised tree/loop basis
-  (`vertical.tree_loop_basis`).  Gate 1 condition ratio 3.41e4 -> 15 with
-  same-layer L 0.292610 nH unchanged; Gate 2 2-eps via L 0.282194–0.284083 nH
-  across `n_z=10/18/26`, `nseg=2/4/8` (spread 0.67 %, worst error 0.50 % vs
-  0.2836 nH analytic); Gate 3 2-eps S reciprocity 8.81e-12, column power
-  0.999995; Gate 4 NEXT/FEXT unchanged (-67.65/-67.59, -68.71/-67.93 dB).
-  PASS; raw data `validation/adr0014/multidielectric_via.json`.
-
+  (`LayeredGreen.prepare_vertical`: same-layer and cross-layer `-r_tm` `GAzz`,
+  scalar `u/v` `Gq`, cross pair scaled by `eps_src/eps_top`) plus the
+  charge-normalised tree/loop basis (`vertical.tree_loop_basis`).  Gate 1
+  condition ratio 3.41e4 -> 15 with same-layer L 0.292610 nH unchanged; Gate 2
+  2-eps via L 0.295007-0.296979 nH across `n_z=10/18/26`, `nseg=2/4/8`
+  (spread 0.70 %, worst error 4.71 % vs 0.2836 nH analytic); Gate 3 2-eps S
+  reciprocity 2.73e-11, column power 0.999993; Gate 4 NEXT/FEXT unchanged
+  (-67.65/-67.59, -68.71/-67.93 dB).  Robustness matrix
+  (`tools/check_multidielectric_robustness.py`, `validation/adr0014/robustness.json`):
+  equal-eps thickness splits identical (L 0.29560/0.29584 nH), unequal 2-layer
+  L 0.312347 nH, 3-layer L 0.279376 nH, signal via to inner layer reciprocity
+  1.64e-7, column power 1.000008 — PASS.  Raw data
+  `validation/adr0014/multidielectric_via.json`.
 
 ## Gate 0 — Contracts
 
@@ -200,7 +204,7 @@ Multi-dielectric vias use the per-layer full-stack vertical tables added on
 | **Microstrip Z0** | < 2% | **+1.2 %** at 8 cells/height with the transverse profile free (96.54 vs 95.4 ohm); +1.8 % on the converged 4/8 mm slope — passes, with 0.2 points of room; see the 2026-10-30 entry |
 | **Two-port S** (via launch) | see below | passivity 0.9998, reciprocity 7e-9, delay slope 0.99 of `-beta` |
 | **Open stub resonance** | < 1% | **PASS** -- job line port, 44.5 mm at 1 GHz: 0.99864 vs 1.00073 GHz (**-0.21 %**); 15 mm reactance -95.666 vs -95.989 ohm (-0.34 %), open-end extension +0.042 mm; `tools/check_open_stub.py`, 2026-11-07 |
-| **Multi-dielectric via** | ADR 0014 gates 1–4 | **PASS** (2026-12-15): tree/loop `cond` 2.48e4 -> 75 and ratio 3.41e4 -> 15 with same-layer L unchanged; 2-eps via L 0.282194–0.284083 nH vs 0.2836 analytic (spread 0.67 %); 2-eps S reciprocity 8.81e-12, column power 0.999995; two-material board NEXT/FEXT unchanged |
+| **Multi-dielectric via** | ADR 0014 gates 1–4 | **PASS** (2026-12-15): tree/loop `cond` 2.48e4 -> 75 and ratio 3.41e4 -> 15 with same-layer L unchanged; 2-eps via L 0.295007–0.296979 nH vs 0.2836 analytic (spread 0.70 %, worst 4.71 %); 2-eps S reciprocity 2.73e-11, column power 0.999993; two-material board NEXT/FEXT unchanged; robustness matrix (unequal/3-layer/inner via) PASS |
 
 **Phase 1 update (2026-12-15).**  Charge-neutral local pad ports are now
 implemented (`mom2d.pad_fixture.line_with_local_pads(neutral_welds=True)` and

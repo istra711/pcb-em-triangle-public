@@ -6,15 +6,20 @@ uses them transparently in `assemble_vertical`, `assemble_cross` and the job
 solver.  The sections below keep the design rationale and the measured gate
 results.  Final gate values: tree/loop `cond(Z)` 2.48e4 -> 75 and ratio
 3.41e4 -> 15 with same-layer `L = 0.292610 nH` unchanged; 2-eps via
-`L = 0.282194 .. 0.284083 nH` over `n_z = 10/18/26`, `nseg = 2/4/8` (spread
-0.67 %, worst error 0.50 % vs 0.2836 nH analytic); 2-eps job reciprocity
-8.81e-12, max column power 0.999995; two-material board NEXT/FEXT unchanged.
+`L = 0.295007 .. 0.296979 nH` over `n_z = 10/18/26`, `nseg = 2/4/8` (spread
+0.70 %, worst error 4.71 % vs 0.2836 nH analytic); 2-eps job reciprocity
+2.73e-11, max column power 0.999993; two-material board NEXT/FEXT unchanged.
+Robustness matrix (`tools/check_multidielectric_robustness.py`): equal-eps
+thickness splits identical, unequal 2-layer L 0.312347 nH, 3-layer L
+0.279376 nH, signal via to inner layer reciprocity 1.64e-7, column power
+1.000008 — PASS.
 Raw data: `validation/adr0014/multidielectric_via.json`.
 
 ## Why the old attempt failed
 
 `docs/adr/0014-multi-epsilon-via.md` records the measurements: the cross-layer
-kernels are reciprocal and homogeneous-split for the `az` continuation, but the
+kernels are reciprocal and homogeneous-split for the corrected `-r_tm`
+continuation (cross pair scaled by `eps_src/eps_top`), but the
 vertical mixed-potential matrix is ill-conditioned.  In the single-epsilon via
 the electric and magnetic blocks are each nearly singular and their cancellation
 gives the physical `L`; across an eps jump the cancellation no longer holds, so
@@ -103,8 +108,8 @@ invariance.
 
 * `LayeredGreen.prepare_vertical` branches to `_prepare_vertical_stack` for
   multi-layer stacks; per-layer staggered grids, same-layer `-r_tm`/scalar `Gq`,
-  cross-layer `az`/TE `GAzz` and scalar `u/v` `Gq`, with a common top-layer
-  direct reference for the cross pair tables.
+  cross-layer `-r_tm` `GAzz` (scaled by `eps_src/eps_top`) and scalar `u/v`
+  `Gq`, with a common top-layer direct reference for the cross pair tables.
 * `vertical_kernel` / `vertical_kernel_rho` interpolate the per-layer pair
   tables for any `(z, z')`; `_check_vertical_range` accepts the whole stack and
   refuses only nodes outside `[0, total]`.
