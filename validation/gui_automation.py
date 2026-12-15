@@ -272,6 +272,7 @@ def run_script(args: argparse.Namespace) -> dict:
             app.heartbeat_var.set("10")
             app.touchstone_var.set(str(tmp / "saved" / "gui.s2p"))
             app.report_var.set(str(tmp / "saved" / "gui.report.json"))
+            app.currents_var.set(str(tmp / "saved" / "gui.currents.npz"))
             saved_job = tmp / "saved" / "job.json"
             app.job_path_var.set(str(saved_job))
             t0 = time.perf_counter()
@@ -285,6 +286,8 @@ def run_script(args: argparse.Namespace) -> dict:
                   "Touchstone path is saved relative to the job")
             check(raw["gui"]["report"] == "gui.report.json",
                   "report path is saved relative to the job")
+            check(raw["gui"]["currents"] == "gui.currents.npz",
+                  "currents path is saved relative to the job")
             check(raw["copper_masks"]["0"]["file"] == "job_L0.npz",
                   "mask path is saved relative to the job")
 
@@ -305,6 +308,9 @@ def run_script(args: argparse.Namespace) -> dict:
                 check(Path(app2.report_var.get()) ==
                       tmp / "saved" / "gui.report.json",
                       "relative report path resolves from the job directory")
+                check(Path(app2.currents_var.get()) ==
+                      tmp / "saved" / "gui.currents.npz",
+                      "relative currents path resolves from the job directory")
             finally:
                 app2.destroy()
 
@@ -319,6 +325,7 @@ def run_script(args: argparse.Namespace) -> dict:
             app.heartbeat_var.set("10")
             app.touchstone_var.set(str(tmp / "small" / "out.s2p"))
             app.report_var.set(str(tmp / "small" / "report.json"))
+            app.currents_var.set(str(tmp / "small" / "out.currents.npz"))
             clear_log(app)
             t0 = time.perf_counter()
             app._run(check=True)
@@ -362,9 +369,23 @@ def run_script(args: argparse.Namespace) -> dict:
                   "Run reports a completed solve", run_status)
             out = tmp / "small" / "out.s2p"
             report_path = tmp / "small" / "report.json"
+            currents_path = tmp / "small" / "out.currents.npz"
             check(out.exists() and report_path.exists(),
                   "Run writes Touchstone and report files")
+            check(currents_path.exists(),
+                  "Run writes the surface-currents NPZ file")
+            check("currents: file was not written" not in run_text,
+                  "Run log has no missing-currents warning")
             data = json.loads(report_path.read_text(encoding="utf-8"))
+            check(bool(data.get("currents", {}).get("available")),
+                  "Report records the current-map export",
+                  data.get("currents"))
+            check(app._current_data is not None
+                  and app._current_data.available,
+                  "GUI loads the surface-currents maps")
+            check("max |J|" in app.current_info.get(),
+                  "Currents tab reports the peak surface current",
+                  app.current_info.get())
             f, s, _ = read_touchstone_file(out)
             report["solver"].update({
                 "cells": data.get("cells"),

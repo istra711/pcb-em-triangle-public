@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-15 - Surface-current maps, NPZ export and GUI Currents tab
+
+- **Full suite after surface-current maps and GUI Currents tab:** **740 passed
+  in 30:57** (`pytest -q`, 2026-12-15; 731 before this feature).
+- **Core API (`src/mom2d/current_map.py`, re-exported by
+  `postprocess.surface_current_density` and `mom2d.surface_current_density`).**
+  `surface_current_density(space, currents, layer=0)` evaluates complex
+  cell-centred `Jx`/`Jy` (A/m) on the raster rooftop grid (`0.5*coeff` at each
+  support-cell centre, including terminal half-rooftops).  `old_currents_from_solution`
+  converts a `BlockSystem` solution (horizontal old currents divided by the cell,
+  vertical line currents unchanged); `vertical_current_map` packages vertical
+  basis currents with top/bottom/peak/radius geometry.  `CurrentMaps` holds
+  all frequencies/excitations/layers and stores versioned compressed NPZ
+  (`mom2d.currents.v1`) with metadata; `save_current_csv` and
+  `save_vertical_currents_csv` export CSV.  Unavailable exports are written as
+  metadata with `available=false` and a reason instead of failing the run.
+- **Job/CLI integration.** `run_job(..., currents_path=...)` captures currents
+  inside the existing solve (including worker processes) and writes the NPZ
+  plus a `currents` metadata block in the report.  `mom2d.cli run ... --currents
+  out.currents.npz` exposes it; adaptive sweeps with `--currents` are refused
+  with a clear message (use an explicit frequency list), and current export
+  cannot be combined with a frequency cache.  Current capture works for the
+  raster rooftop backend and reports unavailable reasons for the triangle
+  backend, series internal-port solves and reduced aggregate blocks.
+- **Plotting/GUI.** `plot.current_plot_values`, `draw_surface_current`,
+  `plot_surface_current`, `mask_outline_segments` provide dB-re-max/linear/phase
+  rendering, copper outline, ports, via markers and real-current arrows at the
+  peak-cell phase.  `tools/plot_current_map.py` renders/exports a saved NPZ.
+  The GUI adds a **Currents** tab with *Load currents...*, *Save current plot...*,
+  *Export CSV...*, excitation/frequency/layer selectors, dB/linear/phase view and
+  vector toggle; Run exports the NPZ automatically for explicit sweeps and loads
+  it into the tab.  The currents path and view settings persist in the job's
+  `gui` block relative to the job file.  Tests: `tests/test_current_map.py`
+  (9 tests) plus GUI/state/CLI/sweep/job targeted regressions **71 + 53
+  passed**; manual GUI child-process Run/load verified (5.8 s small job).
+- **Scope/limits:** raster rooftop backend only; triangle RWG current maps are
+  not implemented; buried/aggregate current mapping is reported unavailable.
+  Surface current vectors are complex; the phase view uses the locally dominant
+  component and arrows use the real current at the peak-cell phase.
+
 ## 2026-12-15 - Layered-substrate far field and radiated power
 
 - **Full suite after tree/loop job wiring and layered far-field:** **731 passed

@@ -289,7 +289,27 @@ available as `.[mesh]`.
    the last report JSON when present); saving the project writes it into the
    job file and opening the job restores the plot and table, so results
    survive a restart without the original Touchstone.
-7. **Calibration** - apply a measured 2-port TRL set (Thru, Reflect, Line, DUT)
+7. **Currents** - a **Run** with an explicit frequency list writes a compressed
+   currents NPZ (path shown in the Run tab's *currents NPZ* row) and loads it
+   here automatically; *Load currents...* opens a saved NPZ without solving.
+   The controls select the excitation/port, frequency point, copper layer and
+   view: **dB** (20 log10 of `|J|` relative to the layer-map maximum, floored at
+   -60 dB), **linear** (`|J|` in A/m) or **phase** (degrees of the locally
+   dominant `Jx`/`Jy` component).  **vectors** overlays arrows showing the real
+   current at the phase of the peak cell.  The map is drawn on the saved copper
+   cell mask with its outline, project ports on the selected layer and via
+   column positions (via basis currents are stored separately as complex
+   amplitudes and reported in the info line as max `|I_v|`).  *Save current
+   plot...* writes PNG/PDF; *Export CSV...* writes the selected slice's cell
+   centres, complex `Jx`/`Jy`, magnitude and phase, plus a companion
+   `_via.csv` when the model has vertical elements.  Current maps are available
+   for the raster rooftop backend on uniform/non-aggregate blocks; reduced
+   aggregate blocks, series-load solves with internal ports and the triangle
+   backend are reported as unavailable with the reason instead of
+   approximated.  Adaptive sweeps skip the export (use an explicit frequency
+   list).  The job stores the currents path and the last mode/vector settings
+   under `gui`.
+8. **Calibration** - apply a measured 2-port TRL set (Thru, Reflect, Line, DUT)
    with scikit-rf.  Choose the reflect polarity, write the corrected `.s2p` and
    the GUI loads it into Results.  The standards must come from the same
    fixture.  The 4-port even/odd TRL remains a validation tool
@@ -312,12 +332,15 @@ When the GUI saves a job it includes a `gui` section:
   "heartbeat_s": "30",
   "touchstone": "out.s2p",
   "report": "report.json",
+  "currents": "out.currents.npz",
+  "current_mode": "db",
+  "current_vectors": true,
   "window": "1100x680+..."
 }
 ```
 
-`touchstone` and `report` are stored relative to the job file and resolved
-against the job directory on load.  `copper_masks[].file` and the optional
+`touchstone`, `report` and `currents` are stored relative to the job file and
+resolved against the job directory on load.  `copper_masks[].file` and the optional
 Gerber source are also relative to the job file.  A job without a `gui`
 section remains valid; the GUI uses its current defaults.
 If results have been loaded, the job also carries a top-level `results`
@@ -331,7 +354,8 @@ loads a temporary copy of the 50 mm example, checks automatic and manual
 patches, mesh advice, Help/F1 content and zoom preservation, saves/reloads the
 job and GUI settings, and then launches real child-process **Check** and
 **Run** jobs.  It verifies the `solver setup:` line, verbose stage output, the
-`END` marker, touchstone/report output and the Results-tab switch.
+`END` marker, touchstone/report/currents-NPZ output, the Results-tab switch and
+that the Currents tab loads the exported map after the run.
 
 ```powershell
 $env:PYTHONPATH='src'

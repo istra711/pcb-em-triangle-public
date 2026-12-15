@@ -93,10 +93,16 @@ The current Gate 7 table, raw JSON results and all previous findings are in
   pad ports, thin-wire and surface vias, stitching vias, series and shunt
   lumped RLC components.
 - **Outputs:** Touchstone `.sNp`, JSON reports, CSV data, STL/STEP export of
-  board geometry, and built-in S-parameter/Smith-chart plotting.
+  board geometry, built-in S-parameter/Smith-chart plotting, and raster
+  surface-current maps (complex `Jx`/`Jy` plus via currents) exported to
+  compressed NPZ/CSV and rendered in the GUI **Currents** tab or with
+  `tools/plot_current_map.py` (magnitude dB/linear/phase, arrows, copper/port/
+  via overlay; PNG/PDF).
 - **GUI:** Stackup, Grid & sweep (grid, meshing, solver), Layout editor with
   Gerber/STEP-outline import, Ports, Run log, Results viewer with markers and
-  curve fit, and a 2-port TRL calibration tab.
+  curve fit, a Currents tab (surface-current maps with arrows, copper/port/via
+  overlay, dB/linear/phase, PNG/PDF and CSV export), and a 2-port TRL
+  calibration tab.
 
 ![Solver slice: strip, via and layered ground with the frill port](docs/figures/report/fig02-geometry.png)
 *Solver model: a multilayer PCB is reduced to planar metal layers separated by
@@ -232,7 +238,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 |---|---|
 | [`docs/`](docs/) | Architecture Decision Records ([`docs/adr/`](docs/adr/)), Gate 7 reports (ODT/PDF, DE/EN), implementation reports, design notes, GUI manual, figures |
 | [`validation/`](validation/) | Acceptance gates (`acceptance.md`), openEMS reference data, Gate 7 raw JSON results, benchmark JSON, historical reports |
-| [`tests/`](tests/) | test suite sources (84 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
+| [`tests/`](tests/) | test suite sources (85 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
 | [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.3-windows-x64.exe`) |

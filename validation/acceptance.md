@@ -4,6 +4,21 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Full suite after surface-current maps and GUI Currents tab:** **740 passed
+  in 30:57** (`pytest -q`, 2026-12-15; 731 before the surface-current maps).
+- **Surface-current maps and GUI Currents tab (2026-12-15):**
+  `surface_current_density` returns complex cell-centred `Jx`/`Jy` (A/m) on the
+  raster rooftop grid; `mom2d.cli run --currents` saves every solved frequency/
+  excitation/copper layer and vertical via currents as `mom2d.currents.v1` NPZ
+  plus report metadata.  `plot_surface_current` / `tools/plot_current_map.py`
+  and the GUI **Currents** tab render dB-re-max, linear and phase maps with
+  copper outline, ports, via markers and real-current arrows, and export
+  PNG/PDF and CSV (with companion via CSV).  Tests `tests/test_current_map.py`
+  (9 tests) and targeted GUI/CLI/state/sweep/postprocess (**71 passed**),
+  job/subgrid/via-surface (**53 passed**), manual small GUI child-process
+  Run/load (~5.8 s).  Scope: raster rooftop backend, non-aggregate blocks,
+  explicit sweeps; triangle backend, series internal-port solves and adaptive
+  sweeps are recorded unavailable rather than approximated.
 - **Full suite after tree/loop job wiring and layered far-field:** **731 passed
   in 31:07** (`pytest -q`, 2026-12-15; 722 before the tree/loop job wiring and
   layered far-field additions).
