@@ -4,6 +4,22 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Far-field export from jobs (2026-12-18):** `run --far-field` writes
+  `mom2d.farfield.v1` (pattern at 1 m, `P_rad`, `P_accepted`, `balance`,
+  directivity) at solve time; vertical via currents via the new
+  `postprocess.vertical_far_field`.  Gates (`tools/check_far_field_export.py`,
+  `validation/gate6/far_field_export.json`): solved delta-gap dipole far-field
+  power vs MoM `0.5 Re(V I*)` **0.9942-1.0000** (free space, air over PEC at
+  `lambda/4`, `lambda/2`; tol 1 %) PASS; vertical tents vs image theory
+  **4.6e-12** PASS; slab-field D-continuity **7.1e-15** PASS; `line` ports
+  refused PASS.  **Open (diagnostic, not gated):** via-fed air stub
+  `P_rad/P_accepted` **0.663 / 0.683 / 0.643** at 2/4/6 GHz, refinement
+  independent (nseg 2/4/8, `n_z` 21, cell 0.25 mm: 0.683-0.712); far field
+  agrees with the analytic monopole (1.20 vs 1.12 ohm), the port reads
+  `Re Zin` 1.81 ohm.  Thin-wire monopole kernel 0.89/0.96 of the short-monopole
+  value and `Z_SEGMENT_SIGN = -1` (0.65-0.68) rule out the vertical kernel and
+  the corner charge.  Details: `docs/notes/far-field-export.md`.  Tests:
+  `tests/test_far_field_export.py` **11 passed**; regression 66 + 37 passed.
 - **Release v0.1.5 (2026-12-15):** Windows GUI EXE rebuilt at **98.4 MB**
   (103,186,114 bytes), SHA-256
   `1095cbf31aa57acc4f83391400468b8d2540ffb250e6b376904d90364d83a683`,

@@ -116,7 +116,12 @@ See [`docs/changelog.md`](docs/changelog.md) for the release notes.
   surface-current maps (complex `Jx`/`Jy` plus via currents) exported to
   compressed NPZ/CSV and rendered in the GUI **Currents** tab or with
   `tools/plot_current_map.py` (magnitude dB/linear/phase, arrows, copper/port/
-  via overlay; PNG/PDF).
+  via overlay; PNG/PDF).  Since 2026-12-18 (source, not yet in the v0.1.5
+  EXE): `run --far-field out.farfield.npz` exports `E_theta`/`E_phi` at 1 m,
+  radiated power, accepted port power and an energy-balance check per
+  frequency/port (`mom2d.farfield.v1`), computed at solve time from the
+  rooftop and via currents; `line` ports are refused (see
+  `docs/notes/far-field-export.md`).
 - **GUI:** Stackup, Grid & sweep (grid, meshing, solver), Layout editor with
   Gerber/STEP-outline import, Ports, Run log, Results viewer with markers and
   curve fit, a Currents tab (surface-current maps with arrows, copper/port/via
@@ -237,7 +242,11 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   **1.5e-15/3.0e-15** and power-ratio error **1.5e-6/4.2e-6**, grounded
   RO4350B slab broadside analytic `1+R` diff **2.8e-17**, open homogeneous air
   **3.6e-16**; buried sources refused and guided surface-wave power not
-  included.
+  included.  Job far-field export (2026-12-18): solved-dipole far-field power
+  vs MoM `0.5 Re(V I*)` **0.994-1.000**, vertical via currents vs image theory
+  **4.6e-12**; open finding: via-fed air stubs close the energy balance only
+  to **0.64-0.71** (port `Re Zin` ~1.5x the radiated power, refinement
+  independent), so no job is balance-validated yet.
 - **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
   reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
   2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,

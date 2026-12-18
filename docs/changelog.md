@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-18 - Far-field export from solved jobs (`run --far-field`)
+
+- New CLI option `mom2d.cli run job.json --far-field out.farfield.npz`
+  (`--far-field-theta-step`, `--far-field-phi-step`, default 5 deg) and
+  `run_job(far_field_path=...)`: at solve time, with the model in memory, the
+  far field at 1 m (`E_theta`/`E_phi` on the upper half-space), radiated
+  space-wave power, available/accepted port power, `balance = P_rad/P_accepted`
+  with a `balance_check` (`exact` / `upper_bound` / `not_checked`), peak field
+  and directivity are written per frequency and port excitation as
+  `mom2d.farfield.v1` NPZ (`src/mom2d/far_field_export.py`,
+  `load_far_field`).  The report gets a `far_field` summary.  Refused with
+  `--adaptive` and with a frequency cache, like `--currents`.
+- New `postprocess.vertical_far_field`: far field of vertical (via) tent
+  currents in one dielectric layer over PEC, derived by reciprocity from the TM
+  plane-wave field of the slab with the stack's own `R_TM`.
+- Validation (`tools/check_far_field_export.py`,
+  `validation/gate6/far_field_export.json`, `tests/test_far_field_export.py`
+  11 tests): far-field power of solved delta-gap dipoles vs MoM `0.5 Re(V I*)`
+  **0.994-1.000** (free space, PEC at lambda/4 and lambda/2); vertical tents vs
+  image theory **4.6e-12**; slab field D-continuity **7e-15**.
+- **Findings, recorded not calibrated** (`docs/notes/far-field-export.md`):
+  `line` ports have no modelled feed current and do not close the energy
+  balance (air microstrip `balance` 10-35, S-matrix non-passive at 5 GHz on a
+  1 mm grid), so the export refuses them.  Via-fed air stubs give `balance`
+  **0.64-0.71**, independent of nseg/`n_z`/cell: the via port's `Re Zin` is
+  ~1.5x the radiated power of the solved currents while the far field matches
+  the analytic monopole; the vertical kernel (thin-wire monopole 0.89-0.96)
+  and the corner-charge sign are ruled out.  `balance_validated` is therefore
+  `false` for every job today.
+- Regression: `test_cli`, `test_current_map`, `test_postprocess`, `test_job`
+  **66 passed**; `test_sweep`, `test_gui_state` **37 passed**.
+
 ## 2026-12-15 - Release v0.1.5: Windows GUI EXE with speed presets and parallel terminal-thread cap
 
 - Version bumped to **0.1.5** in `pyproject.toml` and `src/mom2d/__init__.py`.
