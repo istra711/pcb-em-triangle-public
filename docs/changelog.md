@@ -1,5 +1,86 @@
 # Changelog
 
+## 2026-12-19 - `via_surface` deprecated; signal-via link against a transmission-line model
+
+- New independent gate `tools/check_via_link_tl.py`
+  (`validation/gate5/via_link_tl.json`): the 6 mm signal-via link of
+  `tests/test_via_surface_job.py` against an ABCD transmission-line model
+  (Hammerstad microstrip 53.6 ohm / `eps_eff` 2.832, Cohn stripline 34.7 ohm,
+  1.25 mm and 4.75 mm open stubs, 0.3 nH via).  Default job (neutral weld,
+  thin-wire via): `|S21|` **0.9890 / 0.8868 / 0.6565** at 1 / 3 / 5 GHz vs
+  model 0.9884 / 0.8859 / 0.6518, phase within **0.5 / 1.5 / 3.9 deg** -> PASS
+  (tol 0.02, 6 deg).  Legacy weld: 0.105 / 0.338 / 0.620, phase off by
+  95-102 deg.  Legacy weld + `via_surface`: 0.731 / 0.984 / 0.993, phase off
+  by 37-53 deg (leading phase at 1 GHz).
+- **`solver.via_surface` deprecated.**  It compensated the legacy full-rooftop
+  weld from outside; its "essentially ideal" 0.98-0.99 link transmission
+  (2026-12-11) hid the 4.75 mm stripline stub, which the model shows must
+  pull `|S21|` down with frequency.  On the neutral weld it over-corrects
+  (3 GHz 0.044, non-passive).  It now runs only with `via_weld = "legacy"`
+  (to reproduce old results) and raises a `JobError` otherwise.  Gate 7
+  (`check_gate7_waves.py`) never used it.
+- Tests: `tests/test_via_surface_job.py` sets the legacy weld for the
+  historical surface-via numbers, checks the deprecation and adds the
+  transmission-line comparison at 1 GHz; `test_via_surface_job` +
+  `test_via_surface` **14 passed**.
+
+## 2026-12-18 - Charge-neutral interior via welds (default), terminal support fix
+
+- **`solver.via_weld`** (`auto` default / `neutral` / `legacy`): an interior
+  via moves onto the nearest cell edge of its row (cell-centred vias take the
+  edge towards the domain centre, so mirror images stay mirror images); the
+  edge becomes a `split_edges` pair of half-ramps welded as a neutral node
+  (`weld.neutral_weight`, `I_v = I_L - I_R`); `to_layer` vias split the
+  target layer too.  `auto` keeps the legacy full-rooftop weld for subgrid,
+  `via_surface`, tree/loop and vias without copper on both sides of an edge,
+  listed in the report (`via_weld_legacy`); new report fields `via_weld`,
+  `via_positions_mm`.
+- **Assembly fix:** `assembly.shape_cells` took a terminal ramp's support from
+  the copper mask, so an interior half-ramp was assembled as the full rooftop.
+  New `assembly.unknown_mask` gives a terminal ramp its single support cell
+  from the `terminal` sign (unchanged at domain edges), used by dense,
+  terminal-strip, mixed (via) assembly and the far field; the terminal mirror
+  shortcut is skipped when split edges exist.
+- **Results (air via stub):** interior via balance **0.9951 / 0.9993 /
+  0.9997** at 2 / 4 / 6 GHz, mirror pair **2.2e-14**, smooth in position and
+  cell size (legacy weld: 0.66, `Zin` 8x off).  S-parameters: a 0.2 mm signal
+  via to an inner strip at 1 GHz transmits **0.9997** (legacy 0.19); a
+  grounding via in a line shorts it, `|S21|` **0.054** (analytic ~0.07,
+  legacy 0.999); thin-wire link via 0.989 (legacy 0.105).
+- `via_surface` was calibrated on the legacy weld and over-corrects on the
+  neutral one (3 GHz: `|S21|` 0.044, power 1.0009); it stays on the legacy
+  weld until re-evaluated.
+- Tests that pinned the legacy weld were updated with the reason in place
+  (`test_multidielectric_via`, `test_job` inner-via pair, `test_via_surface_job`,
+  `test_tree_loop_job`); see the ADR 0016 follow-up.  New tests in
+  `tests/test_far_field_export.py` (15 passed).  `tools/check_far_field_export.py`:
+  **8/8 gates PASS** (new: interior balance, interior mirror).  Full suite
+  **758 passed in 34:35**.
+
+## 2026-12-18 - Job path: charge-neutral strip-end via welds (ADR 0016), far-field balance closes
+
+- **Defect found by the far-field energy balance:** `job.build` welded every
+  via with a fixed weight `+1` (strip-end vias) or to full rooftops (interior
+  vias, `cell_node`), although ADR 0016 requires charge-neutral weld columns
+  and `weld.neutral_weight` implements them; only `ground_transition`,
+  `ground_via` and `pad_fixture` used it.  A left-end via had `q = -2`: two
+  mirror-image air stubs read `Zin` 12.05 + 227.55j vs 13.95 + 243.16j ohm at
+  4 GHz (7 %), and the far field closed the energy balance only to 0.85-0.87.
+- **Fix:** strip-end (edge) vias are welded with `weld.neutral_weight`; the
+  left end now equals the right end (`Zin` rel. diff **3.0e-13**) and the
+  air stub closes the balance **0.9951 / 0.9991 / 0.9979** at 2 / 4 / 6 GHz.
+  New report field `weld_charge_max` (0 = all welds neutral); far-field
+  summary field `weld_neutral`.  `far_field_export.VERTICAL_SIGN = +1` pinned
+  by the same balance (`-1`: 0.89 / 0.81 / 1.65).
+- **Still open:** interior vias (full-rooftop welds, `|q| = 1`, balance 0.66)
+  need a terminal created at the via cell (ADR 0016); until then they are
+  reported (`weld_charge_max = 1`, `weld_neutral = false`), not validated.
+- `tools/check_far_field_export.py` gains the gates
+  `edge_via_balance_exact_5pct` and `edge_via_mirror_1e-9` (all 6 gates PASS);
+  `tests/test_far_field_export.py` **13 passed** (mirror/neutral-weld and
+  interior weld-charge tests).  Full suite after the fix: **753 passed in
+  31:22** (plus the 2 new tests).
+
 ## 2026-12-18 - Far-field export from solved jobs (`run --far-field`)
 
 - New CLI option `mom2d.cli run job.json --far-field out.farfield.npz`

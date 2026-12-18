@@ -244,9 +244,16 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   **3.6e-16**; buried sources refused and guided surface-wave power not
   included.  Job far-field export (2026-12-18): solved-dipole far-field power
   vs MoM `0.5 Re(V I*)` **0.994-1.000**, vertical via currents vs image theory
-  **4.6e-12**; open finding: via-fed air stubs close the energy balance only
-  to **0.64-0.71** (port `Re Zin` ~1.5x the radiated power, refinement
-  independent), so no job is balance-validated yet.
+  **4.6e-12**.  The energy balance exposed that the job path did not weld
+  vias charge-neutrally (ADR 0016); fixed in source on 2026-12-18/19 (not yet
+  in the v0.1.5 EXE): via-fed air stubs close the balance to
+  **0.995-0.9997** (strip-end and interior vias, mirror pairs 3e-13 /
+  2e-14), a signal via to an inner strip transmits **0.9997** at 1 GHz
+  (legacy weld 0.19), a grounding via shorts its line (`|S21|` 0.054 vs
+  analytic ~0.07, legacy 0.999), and a 6 mm signal-via link matches an
+  independent transmission-line model to 0.005 / 3.9 deg at 1-5 GHz
+  (`tools/check_via_link_tl.py`).  `solver.via_surface`, which compensated
+  the old weld, is deprecated.
 - **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
   reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
   2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,

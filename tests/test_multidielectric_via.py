@@ -81,4 +81,11 @@ def test_two_epsilon_job_is_reciprocal_and_passive():
     assert report["reciprocity"] < 1e-9
     assert max(report["column_power"]) <= 1.02
     assert abs(s[0, 0, 1] - s[0, 1, 0]) < 1e-9
-    assert abs(s[0, 1, 0]) > 0.5
+    # The via grounds the middle of the line.  With the charge-neutral weld
+    # (ADR 0016, default since 2026-12-18) it is a shunt short: L = 0.284 nH
+    # (analytic, X = 1.78 ohm at 1 GHz) across a ~50 ohm line gives
+    # |S21| ~ 2X/|2jX + Z0| ~ 0.07; measured 0.0535.  The legacy full-rooftop
+    # weld read |S21| = 0.999 (no short at all), which the old "> 0.5"
+    # assertion had pinned.
+    assert 0.03 < abs(s[0, 1, 0]) < 0.12
+    assert report["weld_charge_max"] == 0.0

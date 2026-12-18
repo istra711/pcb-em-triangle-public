@@ -1,7 +1,11 @@
 # Far-field export from solved jobs (`run --far-field`)
 
-Date: 2026-12-18. Status: **export implemented, operator validated; job-level
-energy balance open** (see "Findings").
+Date: 2026-12-18. Status: **export implemented and validated end to end for
+charge-neutral via welds**, now the default for strip-end and interior vias
+(energy balance 0.995-0.9997, mirror pairs 3e-13 / 1.6e-13); **line ports
+refused**; jobs that fall back to the legacy weld (`via_surface`, subgrid,
+tree/loop, no copper on both sides) report `weld_neutral = false` (see
+"Findings").
 
 ## Why the export runs inside the solve
 
@@ -90,37 +94,94 @@ reported per frequency/port.
    source without a modelled feed current (ADR 0002), so the S-parameters do
    not carry the feed radiation and no far field can be checked against them.
    The export refuses line ports; use `via` ports.
-2. **`via` ports: MoM input resistance about 1.5x the radiated power.**  Air
-   via-fed open stub (h = 2 mm, 30 x 4 mm strip, r = 0.25 mm, cell 0.5 mm):
-   `balance` **0.663 / 0.683 / 0.643** at 2 / 4 / 6 GHz (two-port line: 0.66 /
-   0.70 / 0.64).  Independent of refinement: nseg 2/4/8 -> 0.683 / 0.694 /
-   0.712, `n_z` 21 -> 0.694, cell 0.25 mm -> 0.692 (4 GHz).  The far field is
-   right physically: the via (nearly uniform 17 mA over 2 mm) radiates
-   `R = 160 pi^2 (h/lambda)^2 = 1.12 ohm` analytically at 4 GHz, the export
-   gives 1.20 ohm for the vertical part; the solver's port reads
-   `Re Zin = 1.81 ohm`.  The same vertical kernel in the thin-wire monopole
-   (`monopole.py`, delta-gap base) gives `Re Zin` 0.884 / 3.80 ohm against the
-   short-monopole 0.988 / 3.95 ohm (0.89 / 0.96), so the excess is not the
-   vertical kernel.  Flipping the corner-charge convention
-   (`Z_SEGMENT_SIGN = -1`) leaves the balance at 0.65-0.68, so it is not the
-   corner charge either.  Remaining suspects: the frill via-port excitation /
-   current read-out and the strip-via weld.  `Re Zin` scales as `f^2` and the
-   ratio is constant, i.e. a factor-like inconsistency in the port reaction,
-   not dissipation.
-3. **Vertical current sign.**  `VERTICAL_SIGN = +1` (current along `+z`,
-   downwards) is the `ZSegment` axis convention; an independent continuity check
-   at the welded strip/via junction is still missing.  Flipping it moves the
-   stub powers by 3-5 %; it does not explain finding 2.
+2. **`via` ports: the job path did not use ADR 0016 neutral welds (fixed for
+   strip-end vias).**  First measurement, air via-fed open stub (h = 2 mm,
+   30 x 4 mm strip, r = 0.25 mm, cell 0.5 mm, via at x = 1.25 mm): `balance`
+   **0.663 / 0.683 / 0.643** at 2 / 4 / 6 GHz, independent of refinement
+   (nseg 2/4/8 -> 0.683 / 0.694 / 0.712, `n_z` 21 -> 0.694, cell 0.25 mm ->
+   0.692 at 4 GHz).  The far field itself matched the analytic monopole (the
+   via radiates `160 pi^2 (h/lambda)^2 = 1.12 ohm` at 4 GHz, export 1.20 ohm)
+   while the port read `Re Zin = 1.81 ohm`.  Ruled out on the way: the
+   vertical kernel (thin-wire monopole `Re Zin` 0.884 / 3.80 ohm vs
+   short-monopole 0.988 / 3.95 ohm) and the global `Z_SEGMENT_SIGN`
+   (-1: 0.65-0.68).
 
-**Consequence for users (PCB_EMC-Analyser Step 64):** the export is the
-solver's own, documented interface and its operators are validated; but no job
-class passes the `exact` balance check yet, so `balance_validated` is `false`
-for every job today.  A consumer must read `balance_check` and must not present
-absolute emission levels from such a run as validated.  The fields scale with
-the solved currents, which are reactance-dominated for these structures
-(`Zin = 1.8 + 30j ohm`), so the 1.5x in `Re Zin` moves `|I|` and `|E|` by far
-less than it moves the power balance; this is an estimate, not a gate.
+   **Cause.**  `job.build` welded every via with a fixed weight `+1`
+   (`merges[base] = terminal(...)`) or to full rooftops (`cell_node`).  ADR
+   0016 requires every weld column `h + w v` to be charge-neutral,
+   `q(h) + w q(v) = 0`, and `weld.neutral_weight` implements it, but only the
+   special builders (`ground_transition`, `ground_via`, `pad_fixture`) used it.
+   A non-neutral column is current that ends in nothing: an uncompensated
+   junction charge which, with its PEC image, adds a radiating dipole to the
+   MoM reaction (`Re Zin`) that no current carries, so the far field of the
+   currents cannot reproduce it.  This is also why flipping `Z_SEGMENT_SIGN`
+   did not help: `|q|` stays 1 on a full rooftop.
 
-Next solver work: locate the excess real part of the via-port reaction
-(frill port vs. delta gap on the same welded via), then re-run
-`tools/check_far_field_export.py` until the via stub passes the `exact` check.
+   | via position (same stub) | weld `|q|` | balance 2 / 4 GHz | `Zin` at 4 GHz / ohm |
+   |---|---|---|---|
+   | right end (old and new weight +1) | 0 | **0.9951 / 0.9991** | 13.9535 + 243.1565j |
+   | left end, old weight +1 | 2 | 0.869 / 0.848 | 12.0506 + 227.5484j |
+   | left end, `neutral_weight` (-1) | 0 | **0.9951 / 0.9991** | **13.9535 + 243.1565j** |
+   | interior (`cell_node`, full rooftops) | 1 | 0.663 / 0.683 | 1.8129 + 29.9321j |
+
+   The left- and right-end stubs are mirror images; with the old weight they
+   disagreed by 7 % in `Zin`, i.e. the **S-parameters of every job with a via
+   at the left domain edge (`x = x0`, edge-welded) were wrong**, independently of any far field.
+   **Fix (2026-12-18):** `job.build` welds strip-end vias with
+   `weld.neutral_weight`; the left end now equals the right end to the last
+   printed digit and passes the `exact` balance at 2 / 4 / 6 GHz
+   (0.9951 / 0.9991 / 0.9979).  The model report carries `weld_charge_max`
+   (0 = all welds neutral), the far-field summary `weld_neutral`.
+
+   **Interior vias (fixed, `solver.via_weld`, default `auto`).**  A full
+   rooftop can never be welded neutrally (ADR 0016), so the via moves onto
+   the nearest cell edge of its row (a cell-centred via takes the edge towards
+   the domain centre), that edge is split into two half-ramps
+   (`RooftopSpace(split_edges=...)`, `q = +1 / -1`) and each is welded with
+   `neutral_weight`: two neutral node columns, `I_v = I_L - I_R`.  On the way
+   an assembly bug surfaced: `assembly.shape_cells` took a ramp's support
+   from the copper mask only, so an interior half-ramp was assembled as the
+   full rooftop; `assembly.unknown_mask` now takes it from the `terminal`
+   sign (identical at domain edges).  Air stub, same geometry:
+
+   | via (requested -> placed) | weld | balance 2 / 4 / 6 GHz | `Zin` 4 GHz / ohm |
+   |---|---|---|---|
+   | 1.25 -> 1.5 mm | neutral | **0.9951 / 0.9993 / 0.9997** | 15.09 + 238.33j |
+   | 28.75 -> 28.5 mm (mirror) | neutral | 0.9951 / 0.9993 / 0.9997 | same, rel. diff **1.6e-13** |
+   | 0.5 mm | neutral | 0.9952 / 0.9991 / 0.9987 | 15.78 + 253.07j |
+   | 2.0 mm | neutral | 0.9951 / 0.9992 / 0.9997 | 14.34 + 227.46j |
+   | 1.25 mm, cell 0.25 mm | neutral | - / 0.9993 / - | 15.82 + 245.45j |
+   | 1.25 mm | legacy | 0.663 / 0.683 / 0.643 | 1.81 + 29.93j |
+
+   The neutral result is smooth in via position, converges with the cell
+   (0.25 mm at 1.25 mm lies between the 0.5 mm results at 1.0/1.5 mm) and
+   joins the strip-end result; a via one cell from the end vs the strip-end
+   via on the shortened strip differs by an admittance of 0.67 mS at 4 GHz,
+   the susceptance of the 0.5 mm overhang (~27 fF).  The legacy weld was 8x
+   off for a via 1.25 mm from the end.  It also broke S-parameters well
+   beyond radiation (ADR 0016 follow-up): a 0.2 mm signal via to an inner
+   strip reflected 98 % at 1 GHz (`|S21|` 0.19, neutral 0.9997) and a
+   grounding via in a line did not short it (`|S21|` 0.999, neutral 0.054,
+   analytic ~0.07).  `auto` keeps the legacy weld only where the neutral one
+   is not supported yet (subgrid, `via_surface`, tree/loop, no copper on both
+   sides) and reports it.
+3. **Vertical current sign (pinned).**  `VERTICAL_SIGN = +1` (current along
+   `+z`, downwards): with neutral welds the edge stubs give 0.9951 / 0.9991 /
+   0.9979 at 2 / 4 / 6 GHz; `-1` gives 0.89 / 0.81 / 1.65 on both ends.
+
+**Consequence for users (PCB_EMC-Analyser Step 64):** the export is validated
+end to end for `via` ports with neutral welds, strip-end and interior
+(`weld_neutral = true`, `balance_validated = true` on lossless air;
+`upper_bound` on dielectrics).  Line ports are refused; jobs on the legacy
+weld report `weld_neutral = false`.  A consumer must check `weld_neutral` and
+`balance_check` and must not present absolute emission levels from other jobs
+as validated.  Interior via positions can move by up to half a cell onto a
+cell edge; `via_positions_mm` in the report gives the solved position.
+
+`solver.via_surface` was re-evaluated on 2026-12-19 and deprecated (legacy
+weld only): the neutral thin-wire via matches an independent
+transmission-line model of the signal-via link (`tools/check_via_link_tl.py`,
+`|d S21|` <= 0.005, <= 3.9 deg at 1-5 GHz); `via_surface` does not.
+
+Next solver work: neutral welds for subgrid refinement and the tree/loop
+basis.

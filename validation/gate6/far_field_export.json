@@ -129,7 +129,7 @@
     }
   ],
   "jobs": {
-    "via_stub_air": {
+    "via_stub_air_left_edge": {
       "format": "mom2d.farfield.v1",
       "available": true,
       "reason": "",
@@ -151,6 +151,403 @@
       "lossless": true,
       "no_surface_wave": true,
       "n_vertical": 3,
+      "weld_charge_max": 0.0,
+      "balance_check_kind": "exact",
+      "balance_tol": 0.05,
+      "results": [
+        {
+          "freq_hz": 2000000000.0,
+          "port": "P1",
+          "p_rad_w": 6.580365752121516e-05,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 6.612613741227597e-05,
+          "balance": 0.9951232613353741,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.0958731475457024,
+          "d_max": 2.329663735244679,
+          "d_max_dbi": 3.672932392806203,
+          "d_max_theta_deg": 85.0,
+          "d_max_phi_deg": 180.0
+        },
+        {
+          "freq_hz": 4000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.00011026292384938303,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.0001103654360281639,
+          "balance": 0.9990711568542645,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.20392058651784947,
+          "d_max": 6.2898739189599615,
+          "d_max_dbi": 7.986419400639089,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 240.0
+        },
+        {
+          "freq_hz": 6000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.000475413680792667,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.0004764290475622152,
+          "balance": 0.9978687975161388,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.41403771387090094,
+          "d_max": 6.0139170031950995,
+          "d_max_dbi": 7.7915743019896695,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 45.0
+        }
+      ],
+      "balance_validated": true,
+      "weld_neutral": true,
+      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpbo04n_hz\\via_stub_air_left_edge.ff.npz",
+      "spec": {
+        "theta_step_deg": 5.0,
+        "phi_step_deg": 5.0
+      },
+      "weld_charge_max_report": 0.0,
+      "via_positions_mm": [
+        [
+          0.0,
+          2.25
+        ]
+      ],
+      "via_weld": "auto",
+      "zin_ohm": [
+        [
+          0.3564636950453855,
+          -12.631621359899292
+        ],
+        [
+          13.9535290236544,
+          243.1564685640149
+        ],
+        [
+          4.59977085174954,
+          -42.96749841521811
+        ]
+      ]
+    },
+    "via_stub_air_right_edge": {
+      "format": "mom2d.farfield.v1",
+      "available": true,
+      "reason": "",
+      "freqs_hz": [
+        2000000000.0,
+        4000000000.0,
+        6000000000.0
+      ],
+      "ports": [
+        "P1"
+      ],
+      "distance_m": 1.0,
+      "excitation": "Thevenin 1 V source with internal resistance z0 at the driven port; all other ports terminated in z0",
+      "convention": "peak phasors, exp(+j omega t), theta from +z, phi from +x",
+      "hemisphere": "upper (open top half-space, theta 0..90 deg)",
+      "z0": 50.0,
+      "eta_ohm": 376.73031346177066,
+      "bottom": "pec",
+      "lossless": true,
+      "no_surface_wave": true,
+      "n_vertical": 3,
+      "weld_charge_max": 0.0,
+      "balance_check_kind": "exact",
+      "balance_tol": 0.05,
+      "results": [
+        {
+          "freq_hz": 2000000000.0,
+          "port": "P1",
+          "p_rad_w": 6.58036575212164e-05,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 6.612613741228096e-05,
+          "balance": 0.9951232613353177,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.09587314754570436,
+          "d_max": 2.3296637352447305,
+          "d_max_dbi": 3.672932392806299,
+          "d_max_theta_deg": 85.0,
+          "d_max_phi_deg": 0.0
+        },
+        {
+          "freq_hz": 4000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.00011026292384937432,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.00011036543602816029,
+          "balance": 0.9990711568542182,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.20392058651784672,
+          "d_max": 6.289873918960289,
+          "d_max_dbi": 7.986419400639315,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 5.0
+        },
+        {
+          "freq_hz": 6000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.0004754136807926817,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.0004764290475622288,
+          "balance": 0.9978687975161413,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.4140377138709044,
+          "d_max": 6.013917003195015,
+          "d_max_dbi": 7.791574301989609,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 225.0
+        }
+      ],
+      "balance_validated": true,
+      "weld_neutral": true,
+      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpbo04n_hz\\via_stub_air_right_edge.ff.npz",
+      "spec": {
+        "theta_step_deg": 5.0,
+        "phi_step_deg": 5.0
+      },
+      "weld_charge_max_report": 0.0,
+      "via_positions_mm": [
+        [
+          30.0,
+          2.25
+        ]
+      ],
+      "via_weld": "auto",
+      "zin_ohm": [
+        [
+          0.35646369504428105,
+          -12.631621359895641
+        ],
+        [
+          13.9535290236544,
+          243.1564685640149
+        ],
+        [
+          4.59977085174954,
+          -42.96749841521811
+        ]
+      ]
+    },
+    "via_stub_air_interior": {
+      "format": "mom2d.farfield.v1",
+      "available": true,
+      "reason": "",
+      "freqs_hz": [
+        2000000000.0,
+        4000000000.0,
+        6000000000.0
+      ],
+      "ports": [
+        "P1"
+      ],
+      "distance_m": 1.0,
+      "excitation": "Thevenin 1 V source with internal resistance z0 at the driven port; all other ports terminated in z0",
+      "convention": "peak phasors, exp(+j omega t), theta from +z, phi from +x",
+      "hemisphere": "upper (open top half-space, theta 0..90 deg)",
+      "z0": 50.0,
+      "eta_ohm": 376.73031346177066,
+      "bottom": "pec",
+      "lossless": true,
+      "no_surface_wave": true,
+      "n_vertical": 3,
+      "weld_charge_max": 0.0,
+      "balance_check_kind": "exact",
+      "balance_tol": 0.05,
+      "results": [
+        {
+          "freq_hz": 2000000000.0,
+          "port": "P1",
+          "p_rad_w": 5.85205475147859e-05,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 5.8805886302678856e-05,
+          "balance": 0.9951477852672045,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.09209292968393551,
+          "d_max": 2.417093769303894,
+          "d_max_dbi": 3.8329349885668824,
+          "d_max_theta_deg": 85.0,
+          "d_max_phi_deg": 180.0
+        },
+        {
+          "freq_hz": 4000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.00012349869317098975,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.00012359060044361548,
+          "balance": 0.9992563570991981,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.2156491026424382,
+          "d_max": 6.280326900037131,
+          "d_max_dbi": 7.979822499772124,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 240.0
+        },
+        {
+          "freq_hz": 6000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.00038793606279875715,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.00038803331403721667,
+          "balance": 0.9997493739971764,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.3823724056152213,
+          "d_max": 6.285824252719804,
+          "d_max_dbi": 7.983622342792385,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 105.0
+        }
+      ],
+      "balance_validated": true,
+      "weld_neutral": true,
+      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpbo04n_hz\\via_stub_air_interior.ff.npz",
+      "spec": {
+        "theta_step_deg": 5.0,
+        "phi_step_deg": 5.0
+      },
+      "weld_charge_max_report": 0.0,
+      "via_positions_mm": [
+        [
+          1.5,
+          2.25
+        ]
+      ],
+      "via_weld": "auto",
+      "zin_ohm": [
+        [
+          0.3390539362295794,
+          -18.676261941907892
+        ],
+        [
+          15.087204170056662,
+          238.32892593422105
+        ],
+        [
+          4.270912548815254,
+          -50.576168487963464
+        ]
+      ]
+    },
+    "via_stub_air_interior_mirrored": {
+      "format": "mom2d.farfield.v1",
+      "available": true,
+      "reason": "",
+      "freqs_hz": [
+        2000000000.0,
+        4000000000.0,
+        6000000000.0
+      ],
+      "ports": [
+        "P1"
+      ],
+      "distance_m": 1.0,
+      "excitation": "Thevenin 1 V source with internal resistance z0 at the driven port; all other ports terminated in z0",
+      "convention": "peak phasors, exp(+j omega t), theta from +z, phi from +x",
+      "hemisphere": "upper (open top half-space, theta 0..90 deg)",
+      "z0": 50.0,
+      "eta_ohm": 376.73031346177066,
+      "bottom": "pec",
+      "lossless": true,
+      "no_surface_wave": true,
+      "n_vertical": 3,
+      "weld_charge_max": 0.0,
+      "balance_check_kind": "exact",
+      "balance_tol": 0.05,
+      "results": [
+        {
+          "freq_hz": 2000000000.0,
+          "port": "P1",
+          "p_rad_w": 5.852054751478693e-05,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 5.8805886302673306e-05,
+          "balance": 0.995147785267316,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.09209292968393737,
+          "d_max": 2.417093769303949,
+          "d_max_dbi": 3.832934988566981,
+          "d_max_theta_deg": 85.0,
+          "d_max_phi_deg": 0.0
+        },
+        {
+          "freq_hz": 4000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.0001234986931709816,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.00012359060044361215,
+          "balance": 0.9992563570991592,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.21564910264243597,
+          "d_max": 6.2803269000374184,
+          "d_max_dbi": 7.979822499772322,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 225.0
+        },
+        {
+          "freq_hz": 6000000000.0,
+          "port": "P1",
+          "p_rad_w": 0.00038793606279876924,
+          "p_avail_w": 0.0025,
+          "p_accepted_w": 0.00038803331403722025,
+          "balance": 0.9997493739971984,
+          "balance_check": "pass",
+          "e_max_v_per_m_at_1m": 0.3823724056152236,
+          "d_max": 6.285824252719685,
+          "d_max_dbi": 7.9836223427923025,
+          "d_max_theta_deg": 0.0,
+          "d_max_phi_deg": 5.0
+        }
+      ],
+      "balance_validated": true,
+      "weld_neutral": true,
+      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpbo04n_hz\\via_stub_air_interior_mirrored.ff.npz",
+      "spec": {
+        "theta_step_deg": 5.0,
+        "phi_step_deg": 5.0
+      },
+      "weld_charge_max_report": 0.0,
+      "via_positions_mm": [
+        [
+          28.5,
+          2.25
+        ]
+      ],
+      "via_weld": "auto",
+      "zin_ohm": [
+        [
+          0.3390539362295794,
+          -18.676261941907892
+        ],
+        [
+          15.087204170056662,
+          238.32892593422105
+        ],
+        [
+          4.270912548815178,
+          -50.57616848796236
+        ]
+      ]
+    },
+    "via_stub_air_interior_legacy": {
+      "format": "mom2d.farfield.v1",
+      "available": true,
+      "reason": "",
+      "freqs_hz": [
+        2000000000.0,
+        4000000000.0,
+        6000000000.0
+      ],
+      "ports": [
+        "P1"
+      ],
+      "distance_m": 1.0,
+      "excitation": "Thevenin 1 V source with internal resistance z0 at the driven port; all other ports terminated in z0",
+      "convention": "peak phasors, exp(+j omega t), theta from +z, phi from +x",
+      "hemisphere": "upper (open top half-space, theta 0..90 deg)",
+      "z0": 50.0,
+      "eta_ohm": 376.73031346177066,
+      "bottom": "pec",
+      "lossless": true,
+      "no_surface_wave": true,
+      "n_vertical": 3,
+      "weld_charge_max": 1.0,
       "balance_check_kind": "exact",
       "balance_tol": 0.05,
       "results": [
@@ -198,23 +595,60 @@
         }
       ],
       "balance_validated": false,
-      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpi4plpi1e\\stub.ff.npz",
+      "weld_neutral": false,
+      "file": "C:\\Users\\istra\\AppData\\Local\\Temp\\tmpbo04n_hz\\via_stub_air_interior_legacy.ff.npz",
       "spec": {
         "theta_step_deg": 5.0,
         "phi_step_deg": 5.0
-      }
+      },
+      "weld_charge_max_report": 1.0,
+      "via_positions_mm": [
+        [
+          1.25,
+          2.25
+        ]
+      ],
+      "via_weld": "legacy",
+      "zin_ohm": [
+        [
+          0.42694561013310023,
+          14.645348480089183
+        ],
+        [
+          1.812939624363301,
+          29.932144061817816
+        ],
+        [
+          4.210449482871816,
+          45.45602156838087
+        ]
+      ]
     },
+    "mirror_left_right_zin_rel_diff": 3.0180732976903316e-13,
+    "mirror_interior_zin_rel_diff": 2.174958413145216e-14,
     "line_msl_air": {
       "available": false,
       "reason": "far-field export refuses 'line' ports (P1, P2): a line port is a lumped strip-to-ground source without a modelled feed current, so the radiation of the solved currents cannot be checked against the port power balance (measured P_rad/P_accepted 10-35 on an air microstrip); use 'via' ports"
     }
   },
-  "diagnostic_via_stub_balance_validated": false,
+  "diagnostic_interior_via_legacy_weld": {
+    "weld_neutral": false,
+    "balance_validated": false,
+    "balance": [
+      0.6628013739747113,
+      0.6832088153523896,
+      0.6425640542289695
+    ]
+  },
   "gates": {
     "dipole_reaction_1pct": true,
     "vertical_image_1e-9": true,
     "slab_continuity_1e-9": true,
-    "line_ports_refused": true
+    "line_ports_refused": true,
+    "edge_via_balance_exact_5pct": true,
+    "edge_via_mirror_1e-9": true,
+    "interior_via_balance_exact_5pct": true,
+    "interior_via_mirror_1e-9": true
   },
   "result": "PASS"
 }

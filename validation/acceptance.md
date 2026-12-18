@@ -4,6 +4,35 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Signal-via link vs transmission-line model (2026-12-19):**
+  `tools/check_via_link_tl.py`, `validation/gate5/via_link_tl.json`.  6 mm
+  link (microstrip -> via through antipad -> stripline with a 4.75 mm open
+  stub), default neutral weld: `|S21|` 0.9890 / 0.8868 / 0.6565 vs ABCD model
+  0.9884 / 0.8859 / 0.6518 at 1 / 3 / 5 GHz, phase within 0.5 / 1.5 / 3.9 deg:
+  **PASS**.  Legacy weld and legacy + `via_surface` fail by 0.26-0.88 in
+  magnitude or 37-102 deg in phase.  `solver.via_surface` is deprecated
+  (legacy weld only).  The 2026-12-11 section below ("The static layered
+  excess solves the high-frequency activity", 6 mm link 0.984 / 0.992 "series
+  via essentially ideal") is **withdrawn** as a statement about the via: it
+  ignored the 4.75 mm stub and was the compensation of the legacy weld.
+- **Neutral interior via welds (2026-12-18, default `solver.via_weld =
+  "auto"`):** split-edge half-ramps with `neutral_weight`, plus the
+  `assembly.unknown_mask` terminal-support fix.  Air via stub interior via:
+  `P_rad/P_accepted` **0.9951 / 0.9993 / 0.9997** PASS, mirror **2.2e-14**
+  PASS (`tools/check_far_field_export.py`, 8/8 gates).  Signal via to inner
+  strip, 1 GHz: `|S21|` **0.9997** (legacy 0.19); one-layer `copper_z` vs
+  two-layer 3.7e-4.  Grounding via in a line: `|S21|` **0.054** vs analytic
+  shunt ~0.07 (legacy 0.999).  Open: `via_surface` (calibrated on the legacy
+  weld) re-evaluation; subgrid and tree/loop keep the legacy weld.  Full
+  suite **758 passed in 34:35**.
+- **Job-path neutral via welds (2026-12-18):** the far-field energy balance
+  exposed that `job.build` did not apply ADR 0016 (`weld.neutral_weight`).
+  Strip-end vias are now welded neutrally: air via stub left end = right end
+  (`Zin` rel. diff **3.0e-13**, was 7 %), `P_rad/P_accepted`
+  **0.9951 / 0.9991 / 0.9979** at 2 / 4 / 6 GHz (`exact` gate, 5 %) PASS.
+  Interior vias (full-rooftop welds, `|q| = 1`) remain open, balance
+  0.663 / 0.683 / 0.643, reported as `weld_charge_max = 1`.  Full suite
+  **753 passed in 31:22**; `tests/test_far_field_export.py` **13 passed**.
 - **Far-field export from jobs (2026-12-18):** `run --far-field` writes
   `mom2d.farfield.v1` (pattern at 1 m, `P_rad`, `P_accepted`, `balance`,
   directivity) at solve time; vertical via currents via the new

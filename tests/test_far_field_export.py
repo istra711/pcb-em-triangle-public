@@ -179,6 +179,95 @@ def test_job_via_port_export_and_balance_fields(tmp_path):
     assert np.max(np.abs(data.e_theta)) > np.max(np.abs(data.e_phi))
 
 
+def _edge_via_s11(tmp_path, name, x_mm):
+    from mom2d.sparams import read_touchstone
+    d = tmp_path / name
+    d.mkdir()
+    p = _write_job(d, [{"name": "P1", "type": "via", "via": 0}],
+                   [{"x0_mm": 0, "y0_mm": 0, "x1_mm": 8, "y1_mm": 3}],
+                   [{"layer": 0, "x_mm": x_mm, "y_mm": 1.5, "r_mm": 0.2}])
+    rep = run_job(p, out=d / "o.s1p", workers=1,
+                  far_field_path=d / "ff.npz", far_field_theta_step_deg=15.0,
+                  far_field_phi_step_deg=30.0)
+    _, s, _ = read_touchstone(str(d / "o.s1p"))
+    return rep, np.asarray(s)[:, 0, 0]
+
+
+def test_edge_via_welds_are_charge_neutral_and_mirror_symmetric(tmp_path):
+    """ADR 0016 in the job path: a strip-end via weld must be neutral.
+
+    The old fixed weight +1 gave q = -2 at the left end and q = 0 at the
+    right end, so two mirror-image stubs read different ``Zin`` and the
+    left one failed the far-field energy balance.
+    """
+    left, s_left = _edge_via_s11(tmp_path, "left", 0.0)
+    right, s_right = _edge_via_s11(tmp_path, "right", 8.0)
+    assert left["weld_charge_max"] == pytest.approx(0.0, abs=1e-9)
+    assert right["weld_charge_max"] == pytest.approx(0.0, abs=1e-9)
+    np.testing.assert_allclose(s_left, s_right, rtol=1e-9, atol=1e-12)
+    for rep in (left, right):
+        ff = rep["far_field"]
+        assert ff["weld_neutral"] is True
+        assert ff["balance_check_kind"] == "exact"
+        assert ff["balance_validated"] is True, ff["results"]
+
+
+def _interior(tmp_path, name, x_mm, weld=None, extra_solver=None):
+    from mom2d.sparams import read_touchstone
+    d = tmp_path / name
+    d.mkdir()
+    p = _write_job(d, [{"name": "P1", "type": "via", "via": 0}],
+                   [{"x0_mm": 0, "y0_mm": 0, "x1_mm": 8, "y1_mm": 3}],
+                   [{"layer": 0, "x_mm": x_mm, "y_mm": 1.5, "r_mm": 0.2}])
+    if weld is not None or extra_solver:
+        job = json.loads(p.read_text(encoding="utf-8"))
+        if weld is not None:
+            job["solver"]["via_weld"] = weld
+        job["solver"].update(extra_solver or {})
+        p.write_text(json.dumps(job), encoding="utf-8")
+    rep = run_job(p, out=d / "o.s1p", workers=1,
+                  far_field_path=d / "ff.npz",
+                  far_field_theta_step_deg=15.0, far_field_phi_step_deg=30.0)
+    _, s, _ = read_touchstone(str(d / "o.s1p"))
+    return rep, np.asarray(s)[:, 0, 0]
+
+
+def test_interior_via_default_weld_is_neutral_and_closes_balance(tmp_path):
+    """ADR 0016 for interior vias: split-edge half-ramps, neutral weights."""
+    rep, s_left = _interior(tmp_path, "l", 1.5)
+    assert rep["via_weld"] == "auto" and rep["via_weld_legacy"] == []
+    assert rep["weld_charge_max"] == pytest.approx(0.0, abs=1e-9)
+    # cell-centred via (1.5 mm, cell 1 mm) moves to the edge towards the centre
+    assert rep["via_positions_mm"][0] == [2.0, 1.5]
+    ff = rep["far_field"]
+    assert ff["weld_neutral"] is True and ff["balance_validated"] is True, \
+        ff["results"]
+    rep_r, s_right = _interior(tmp_path, "r", 6.5)
+    assert rep_r["via_positions_mm"][0] == [6.0, 1.5]
+    np.testing.assert_allclose(s_left, s_right, rtol=1e-9, atol=1e-12)
+
+
+def test_interior_via_legacy_weld_is_reported(tmp_path):
+    rep, _ = _interior(tmp_path, "legacy", 1.5, weld="legacy")
+    assert rep["via_weld"] == "legacy"
+    assert rep["weld_charge_max"] == pytest.approx(1.0)
+    assert rep["far_field"]["weld_neutral"] is False
+
+
+def test_via_weld_option_validation(tmp_path):
+    from mom2d.job import JobError
+    with pytest.raises(JobError):
+        _interior(tmp_path, "bad", 1.5, weld="sideways")
+    with pytest.raises(JobError):
+        _interior(tmp_path, "tl", 1.5, weld="neutral",
+                  extra_solver={"vertical_basis": "tree_loop"})
+    # tree/loop needs one-to-one welds; an interior via is a node merge in
+    # both weld modes and stays refused (as it was before via_weld existed)
+    with pytest.raises(JobError):
+        _interior(tmp_path, "tl_auto", 1.5,
+                  extra_solver={"vertical_basis": "tree_loop"})
+
+
 def test_far_field_refuses_cache_and_adaptive(tmp_path):
     p = _write_job(tmp_path, [{"name": "P1", "type": "via", "via": 0}],
                    [{"x0_mm": 0, "y0_mm": 0, "x1_mm": 8, "y1_mm": 3}],

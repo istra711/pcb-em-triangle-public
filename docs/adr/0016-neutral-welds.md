@@ -117,3 +117,59 @@ See `validation/acceptance.md`, Gate 7, and `validation/gate7/waves/`.
   the 4+4-cell 1 GHz transition gives |S11| 0.0232, |S21| 0.9997,
   reciprocity 8.9e-16, power 0.99992.  Gate 5 is PASS for the single-epsilon
   stack; multi-dielectric vias stay deferred (ADR 0014).
+
+## Follow-up (2026-12-18): the job path, and interior vias
+
+The far-field energy balance (`run --far-field`,
+`docs/notes/far-field-export.md`) showed that **`job.build` never applied
+decision 1**: strip-end vias were welded with a fixed weight `+1` (left end
+`q = -2`) and interior vias to the full X/Y rooftops of their cell
+(`cell_node`, `|q| = 1`).  Both are fixed in the job path:
+
+* **Strip-end vias** use `weld.neutral_weight`.  Air via stub, left end now
+  equals right end (`Zin` rel. diff 3e-13, was 7 %), `P_rad/P_accepted`
+  0.9951 / 0.9991 / 0.9979 at 2 / 4 / 6 GHz.
+* **Interior vias** (`solver.via_weld`, default `auto`): the via moves onto
+  the nearest cell edge of its row (or column; a cell-centred via takes the
+  edge towards the domain centre so mirror images stay mirror images), that
+  edge is a `split_edges` pair of half-ramps (`q = +1 / -1`) and each is
+  welded with `neutral_weight` as a node: two neutral columns, `I_v = I_L -
+  I_R`.  `to_layer` vias split the target layer the same way.  Air stub:
+  balance 0.995-0.9997, mirror pair 1.6e-13, smooth in via position and
+  joining the strip-end result; the legacy weld read `Zin` 1.81 + 29.9j ohm
+  instead of ~15 + 238j ohm at 4 GHz for a via 1.25 mm from the end.
+  `auto` keeps the legacy weld (reported in `via_weld_legacy`,
+  `weld_charge_max = 1`) for subgrid refinement, `solver.via_surface`, the
+  tree/loop basis and vias without copper on both sides of an edge;
+  `via_weld = "legacy"` reproduces old results.
+* **What the legacy interior weld did to S-parameters (1 GHz):** a 0.2 mm
+  signal via from layer 0 to an inner strip read `|S21|` **0.19** /
+  `|S11|` 0.98 (neutral: **0.9997** / 0.023; one-layer `copper_z` vs
+  two-layer stack agree to 3.7e-4); a grounding via in the middle of a line
+  read `|S21|` **0.999**, i.e. no short (neutral: **0.054** against the
+  analytic shunt estimate ~0.07 for `L = 0.284 nH`); the thin-wire link via
+  of `test_via_surface_job` read 0.105 (neutral 0.989).
+* **`via_surface` was a partial compensation of the legacy weld** (0.105 ->
+  0.55 at 1 GHz).  On the neutral weld it over-corrects (3 GHz static excess:
+  `|S21|` 0.044, power 1.0009, non-passive).  **Re-evaluated 2026-12-19 and
+  deprecated:** against an independent transmission-line model of the 6 mm
+  link (`tools/check_via_link_tl.py`) the neutral thin-wire via matches to
+  0.005 in `|S21|` and 3.9 deg at 1-5 GHz, while legacy + `via_surface` is off
+  by up to 0.34 and 53 deg.  `via_surface` now runs only with
+  `via_weld = "legacy"`; otherwise the job is refused.
+* **Tree/loop:** needs one-to-one welds; an interior via is a node merge in
+  both weld modes and stays refused, as before.  Its basis-invariance tests
+  run on `via_weld = "legacy"`.
+* **Tests changed because they pinned the defect:**
+  `test_multidielectric_via` (`|S21| > 0.5` for a grounded via -> shunt short
+  0.03-0.12), `test_job` inner-via pair (two-layer reference 0.0863 + 0.1688j
+  -> 0.97168 - 0.23526j; signal via `|S21| > 0.05` -> `> 0.99`),
+  `test_via_surface_job` thin wire (legacy < 0.2 kept, neutral > 0.95 added),
+  `test_tree_loop_job` (explicit legacy weld).
+* **Assembly bug found on the way:** `assembly.shape_cells` took a ramp's
+  support from the copper mask alone, so an interior half-ramp was assembled
+  as the full rooftop.  `assembly.unknown_mask` now gives a terminal ramp its
+  single support cell from the `terminal` sign (identical at domain edges).
+  The 2026-12 `ground_transition` `split_edges` probe ("same 0.7433 / 0.6417
+  as the interior-rooftop merge ... a charge mode that the EFIE penalizes")
+  ran into this bug and is not evidence against split-edge welds.

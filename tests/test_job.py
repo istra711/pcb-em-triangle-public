@@ -458,9 +458,14 @@ class JobRun(unittest.TestCase):
         self.assertEqual(rep["layers"], 1)
         self.assertEqual(rep["vias"], 3)
         s21 = s[0, 1, 0]
-        # Two-layer dense reference for the same via (0.25 mm each layer):
-        # 0.086319 + 0.168836j.
-        self.assertLess(abs(s21 - (0.08631865283 + 0.16883562110j)), 1e-5)
+        # Two-layer dense reference for the same via (0.25 mm each layer,
+        # test_signal_via_to_inner_layer) with the charge-neutral split-edge
+        # weld (ADR 0016): 0.97167934512 - 0.23526210184j; this single-layer
+        # run reads 0.97175158999 - 0.23489465214j (|dS21| = 3.7e-4).  The
+        # legacy full-rooftop weld agreed to 1e-5 on a wrong value
+        # (0.0863 + 0.1688j: a 0.2 mm signal via reflecting 98 % at 1 GHz).
+        self.assertEqual(rep["weld_charge_max"], 0.0)
+        self.assertLess(abs(s21 - (0.97167934512 - 0.23526210184j)), 1e-3)
 
     def test_grv_midplane_weld_matters(self):
         # A GRV from the top to the bottom passes through an inner ground.
@@ -987,7 +992,10 @@ class JobRun(unittest.TestCase):
         s11, s21, s12 = s[0, 0, 0], s[0, 1, 0], s[0, 0, 1]
         self.assertLess(abs(s12 - s21), 1e-9)
         self.assertLess(abs(abs(s11) ** 2 + abs(s21) ** 2 - 1.0), 1e-3)
-        self.assertGreater(abs(s21), 0.05)
+        # Neutral weld (ADR 0016): the short via transmits, 0.9997 at 1 GHz
+        # (legacy weld: 0.19, i.e. 98 % reflected).
+        self.assertGreater(abs(s21), 0.99)
+        self.assertEqual(rep["weld_charge_max"], 0.0)
 
     def test_within_grid_rectangle_reports_its_size(self):
         with tempfile.TemporaryDirectory() as tmp:

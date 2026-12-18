@@ -117,8 +117,12 @@ def _base_job(two_layer: bool):
              "y_mm": 1.5},
         ],
         "sweep": {"f_hz": [1.0e9]},
+        # The tree/loop basis needs one-to-one welds; the charge-neutral
+        # interior weld is a two-column node (ADR 0016 follow-up), so these
+        # basis-invariance tests compare both bases on the legacy weld.
         "solver": {"z0": 50.0, "horizontal": "fft", "n_z": 5, "nseg": 2,
-                   "direct_max": 0, "toeplitz_direct": "off"},
+                   "direct_max": 0, "toeplitz_direct": "off",
+                   "via_weld": "legacy"},
     }
 
 

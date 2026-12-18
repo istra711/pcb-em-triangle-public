@@ -74,13 +74,18 @@ def _job(surface, f_hz=1e9, excess_f_hz=None):
 
 
 class SurfaceViaJob(unittest.TestCase):
+    # solver.via_surface is deprecated (2026-12-18): it compensated the legacy
+    # full-rooftop via weld and only runs with via_weld = "legacy", which
+    # these regression tests set to reproduce the historical numbers.
     def _run(self, surface, f_hz=1e9, excess_f_hz=None):
         with tempfile.TemporaryDirectory() as tmp:
             d = pathlib.Path(tmp)
             np.save(d / "g.npy", _mask())
             p = d / "link.json"
-            p.write_text(json.dumps(
-                _job(surface, f_hz, excess_f_hz)), encoding="utf-8")
+            job = _job(surface, f_hz, excess_f_hz)
+            if surface:
+                job["solver"]["via_weld"] = "legacy"
+            p.write_text(json.dumps(job), encoding="utf-8")
             out = d / "link.s2p"
             rep = run_job(p, out=out)
             _, s, _ = read_touchstone_file(str(out))
@@ -94,8 +99,54 @@ class SurfaceViaJob(unittest.TestCase):
         self.assertLess(abs(s[0, 1] - s[1, 0]), 1e-9)
 
     def test_thin_wire_is_the_low_transmission_reference(self):
-        _, s = self._run(False)
-        self.assertLess(abs(s[1, 0]), 0.2)
+        # The legacy full-rooftop weld is what via_surface was calibrated
+        # against: thin wire 0.105.  With the default charge-neutral weld
+        # (ADR 0016 follow-up) the same thin-wire link transmits 0.989.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            np.save(d / "g.npy", _mask())
+            for weld, check in (("legacy", lambda v: v < 0.2),
+                                ("auto", lambda v: v > 0.95)):
+                job = _job(False)
+                job["solver"]["via_weld"] = weld
+                p = d / f"{weld}.json"
+                p.write_text(json.dumps(job), encoding="utf-8")
+                out = d / f"{weld}.s2p"
+                rep = run_job(p, out=out)
+                _, s, _ = read_touchstone_file(str(out))
+                self.assertTrue(check(abs(s[0, 1, 0])), (weld, abs(s[0, 1, 0])))
+                self.assertEqual(rep["weld_charge_max"],
+                                 1.0 if weld == "legacy" else 0.0)
+
+    def test_surface_via_is_deprecated_outside_the_legacy_weld(self):
+        from mom2d.job import JobError
+        rep, _ = self._run(True)
+        self.assertEqual(rep["via_weld"], "legacy")
+        self.assertEqual(rep["weld_charge_max"], 1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            np.save(d / "g.npy", _mask())
+            for weld in ("auto", "neutral"):
+                job = _job(True)
+                job["solver"]["via_weld"] = weld
+                p = d / f"{weld}.json"
+                p.write_text(json.dumps(job), encoding="utf-8")
+                with self.assertRaises(JobError):
+                    run_job(p, out=d / f"{weld}.s2p")
+
+    def test_neutral_thin_wire_matches_transmission_line_model(self):
+        # tools/check_via_link_tl.py: independent ABCD model (Hammerstad
+        # microstrip, Cohn stripline, open stubs, 0.3 nH via) at 1 GHz:
+        # 0.9884 / -23.14 deg; job 0.9890 / -22.61 deg.
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
+                               / "tools"))
+        import check_via_link_tl as tl
+        ref, _ = tl.tl_model(1e9, 0.3)
+        rep, s = tl.run_link(1e9)
+        s21 = complex(s[1, 0])
+        self.assertEqual(rep["weld_charge_max"], 0.0)
+        self.assertLess(abs(abs(s21) - abs(ref)), 0.02)
+        self.assertLess(abs(np.degrees(np.angle(s21 / ref))), 6.0)
 
     def test_static_excess_transmits_at_3ghz(self):
         rep, s = self._run(True, f_hz=3e9, excess_f_hz=1e6)

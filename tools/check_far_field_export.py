@@ -14,10 +14,14 @@ Four independent checks, written to ``validation/gate6/far_field_export.json``:
 3. **Slab field consistency.**  The TM slab field used for vertical currents
    in a dielectric must satisfy ``eps_r E_up(0-) = E_up(0+)`` with the stack's
    own ``R_TM``.  Tolerance 1e-9.
-4. **Job level (diagnostic, recorded not gated).**  An air via-fed stub over
-   PEC (lossless, no surface wave): ``P_rad / P_accepted`` must be 1 if the
-   solve, the via port and the export are energy-consistent.  A ``line``-port
-   microstrip must be refused by the export.
+4. **Job level.**  An air via-fed open stub over PEC (lossless, no surface
+   wave): with a charge-neutral weld (via at either strip end, ADR 0016)
+   ``P_rad / P_accepted`` must be 1 within 5 % (solve, via port and export
+   energy-consistent) and the left- and right-end stubs, mirror images, must
+   give the same ``Zin`` to 1e-9.  The same for an interior via with the
+   default (``auto`` = neutral split-edge) weld and its mirror image.  The
+   legacy interior weld (full rooftops, ``|q| = 1``) is recorded as a
+   diagnostic.  A ``line``-port microstrip must be refused by the export.
 
     $env:PYTHONPATH='src'
     python tools/check_far_field_export.py --out validation/gate6/far_field_export.json
@@ -145,7 +149,8 @@ def slab_continuity(f_hz: float) -> list[dict]:
     return rows
 
 
-def _job(tmp: pathlib.Path, name: str, ports, copper, vias, freqs) -> pathlib.Path:
+def _job(tmp: pathlib.Path, name: str, ports, copper, vias, freqs,
+         via_weld=None) -> pathlib.Path:
     j = {"version": 1,
          "stackup": {"layers": [{"h_mm": 2.0, "eps_r": 1.0, "tan_d": 0.0}],
                      "top": "open", "bottom": "pec"},
@@ -154,6 +159,8 @@ def _job(tmp: pathlib.Path, name: str, ports, copper, vias, freqs) -> pathlib.Pa
          "sweep": {"f_hz": freqs},
          "solver": {"z0": 50.0, "tol": 1e-9, "n_z": 11, "order": 2,
                     "nseg": 2}}
+    if via_weld is not None:
+        j["solver"]["via_weld"] = via_weld
     p = tmp / f"{name}.json"
     p.write_text(json.dumps(j), encoding="utf-8")
     return p
@@ -161,17 +168,42 @@ def _job(tmp: pathlib.Path, name: str, ports, copper, vias, freqs) -> pathlib.Pa
 
 def job_level() -> dict:
     from mom2d.job import run_job
+    from mom2d.sparams import read_touchstone
     out = {}
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
-        stub = _job(tmp, "via_stub_air",
-                    [{"name": "P1", "type": "via", "via": 0}],
-                    [{"x0_mm": 0, "y0_mm": 0, "x1_mm": 30, "y1_mm": 4}],
-                    [{"layer": 0, "x_mm": 1.25, "y_mm": 2.25, "r_mm": 0.25}],
-                    [2e9, 4e9, 6e9])
-        rep = run_job(stub, out=tmp / "stub.s1p", workers=1,
-                      far_field_path=tmp / "stub.ff.npz")
-        out["via_stub_air"] = rep["far_field"]
+        zin = {}
+        for name, xv, weld in (
+                ("via_stub_air_left_edge", 0.0, None),
+                ("via_stub_air_right_edge", 30.0, None),
+                ("via_stub_air_interior", 1.25, None),
+                ("via_stub_air_interior_mirrored", 28.75, None),
+                ("via_stub_air_interior_legacy", 1.25, "legacy")):
+            stub = _job(tmp, name,
+                        [{"name": "P1", "type": "via", "via": 0}],
+                        [{"x0_mm": 0, "y0_mm": 0, "x1_mm": 30, "y1_mm": 4}],
+                        [{"layer": 0, "x_mm": xv, "y_mm": 2.25,
+                          "r_mm": 0.25}],
+                        [2e9, 4e9, 6e9], via_weld=weld)
+            rep = run_job(stub, out=tmp / f"{name}.s1p", workers=1,
+                          far_field_path=tmp / f"{name}.ff.npz")
+            out[name] = rep["far_field"]
+            out[name]["weld_charge_max_report"] = rep.get("weld_charge_max")
+            out[name]["via_positions_mm"] = rep.get("via_positions_mm")
+            out[name]["via_weld"] = rep.get("via_weld")
+            _, s, _ = read_touchstone(str(tmp / f"{name}.s1p"))
+            s11 = np.asarray(s)[:, 0, 0]
+            zin[name] = 50.0 * (1 + s11) / (1 - s11)
+            out[name]["zin_ohm"] = [[float(z.real), float(z.imag)]
+                                    for z in zin[name]]
+
+        def rel(a, b):
+            return float(np.max(np.abs(zin[a] - zin[b]) / np.abs(zin[b])))
+
+        out["mirror_left_right_zin_rel_diff"] = rel(
+            "via_stub_air_left_edge", "via_stub_air_right_edge")
+        out["mirror_interior_zin_rel_diff"] = rel(
+            "via_stub_air_interior", "via_stub_air_interior_mirrored")
         line = _job(tmp, "line_msl_air",
                     [{"name": "P1", "type": "line", "layer": 0,
                       "x_mm": 0.0, "y_mm": 5.0},
@@ -217,15 +249,38 @@ def main(argv=None) -> int:
     if not args.skip_jobs:
         jobs = job_level()
         result["jobs"] = jobs
-        stub = jobs["via_stub_air"]
-        for row in stub.get("results", []):
-            print(f"via stub air f={row['freq_hz'] / 1e9:.0f} GHz  P_rad={row['p_rad_w']:.4e}"
-                  f"  P_acc={row['p_accepted_w']:.4e}  balance={row['balance']:.4f}"
-                  f"  ({row['balance_check']})")
+        for name in ("via_stub_air_left_edge", "via_stub_air_right_edge",
+                     "via_stub_air_interior", "via_stub_air_interior_mirrored",
+                     "via_stub_air_interior_legacy"):
+            stub = jobs[name]
+            for row in stub.get("results", []):
+                print(f"{name:<24} f={row['freq_hz'] / 1e9:.0f} GHz"
+                      f"  weld|q|={stub.get('weld_charge_max')}"
+                      f"  P_rad={row['p_rad_w']:.4e}"
+                      f"  P_acc={row['p_accepted_w']:.4e}"
+                      f"  balance={row['balance']:.4f} ({row['balance_check']})")
+        print(f"mirror left/right Zin rel diff "
+              f"{jobs['mirror_left_right_zin_rel_diff']:.2e}")
+        print(f"mirror interior Zin rel diff "
+              f"{jobs['mirror_interior_zin_rel_diff']:.2e}")
         print("line ports refused:", not jobs["line_msl_air"]["available"])
         gates["line_ports_refused"] = not jobs["line_msl_air"]["available"]
-        result["diagnostic_via_stub_balance_validated"] = bool(
-            stub.get("balance_validated"))
+        gates["edge_via_balance_exact_5pct"] = all(
+            jobs[n].get("balance_validated") and jobs[n].get("weld_neutral")
+            for n in ("via_stub_air_left_edge", "via_stub_air_right_edge"))
+        gates["edge_via_mirror_1e-9"] = (
+            jobs["mirror_left_right_zin_rel_diff"] <= 1e-9)
+        gates["interior_via_balance_exact_5pct"] = all(
+            jobs[n].get("balance_validated") and jobs[n].get("weld_neutral")
+            for n in ("via_stub_air_interior",
+                      "via_stub_air_interior_mirrored"))
+        gates["interior_via_mirror_1e-9"] = (
+            jobs["mirror_interior_zin_rel_diff"] <= 1e-9)
+        legacy = jobs["via_stub_air_interior_legacy"]
+        result["diagnostic_interior_via_legacy_weld"] = {
+            "weld_neutral": legacy.get("weld_neutral"),
+            "balance_validated": legacy.get("balance_validated"),
+            "balance": [r["balance"] for r in legacy.get("results", [])]}
     result["gates"] = gates
     ok = all(gates.values())
     result["result"] = "PASS" if ok else "FAIL"
