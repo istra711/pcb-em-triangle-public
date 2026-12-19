@@ -13,7 +13,9 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   checks PASS**; `tests/test_gui_state.py` **26 passed** (4 new).  Frozen-EXE
   smoke: version 0.1.7, `run --check` 0, via stub balance 0.9951 / 0.9993
   validated, via link 0.9890 vs TL 0.9884, line ports refused.  Full suite
-  **765 passed in 37:26** (Windows).
+  **765 passed in 37:26** (Windows); private CI on `303a86d`/`3f767d1`
+  **success** (Ubuntu 755 passed, 10 skipped gmsh-only); public
+  `public-export-check` on `074bf0a` **success**.
 - **Release v0.1.6 (2026-12-19):** Windows GUI EXE **98.4 MB** (103,213,426
   bytes), SHA-256
   `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`, with

@@ -38,6 +38,10 @@
 - Full suite **765 passed in 37:26** (Windows, Python 3.11); targeted
   `test_gui_state.py` 26 passed, `test_gui_results.py` 5 passed, GUI automation
   72/72 checks PASS.
+- CI: private `tests` on `303a86d` and `3f767d1` **success** (Ubuntu: **755
+  passed, 10 skipped** gmsh-only, 15:12 / 11:02); public
+  `public-export-check` on `074bf0a` **success** (one intermediate commit
+  without the EXE failed as expected and was completed in the next commit).
 
 ## 2026-12-19 - Release v0.1.6: Windows GUI EXE with neutral via welds and far-field export
 

@@ -4,7 +4,8 @@ No — the full suite does **not** need to run after every edit.  The suite is
 deliberately mixed: fast unit gates plus slow integration/physics gates.  The
 current full suite has 765 tests and takes roughly 35 minutes on this machine
 (2026-12-19: 761 tests in 36:53 before the four GUI tests of v0.1.6/v0.1.7
-were added; earlier 623 tests took about 23 minutes on 2026-12-04).  Headless
+were added; earlier 623 tests took about 23 minutes on 2026-12-04).  Since
+then four GUI-state tests were added (765 total).  Headless
 CI on Linux runs 751 passed + 10 skipped (gmsh-only) in about 17.5 minutes.
 Use a three-level policy:
 
@@ -55,7 +56,7 @@ python validation/mesh_bench/triangle_gmsh_shapes.py
 # H-matrix probe on the 0.635 mm filter matrix (needs the filter runner output)
 python validation/mesh_bench/triangle_hmatrix_probe.py
 
-# import / GUI-state work (in v0.1.6: via weld, far-field export, GUI round trip)
+# import / GUI-state work (since v0.1.6/v0.1.7: via weld, far-field export, GUI round trip)
 python -m pytest tests/test_gerber.py tests/test_layout_masks.py tests/test_gui_state.py -q
 
 # far-field export and via welds (2026-12-18/19)

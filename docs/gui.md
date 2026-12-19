@@ -490,7 +490,7 @@ preconditioner for large irregular single-plane planar blocks (no vias or
 multi-plane stacks; the job raises a clear error if requested outside that
 scope).
 
-### Via welds and far-field export (v0.1.6)
+### Via welds and far-field export (v0.1.7; solver options since v0.1.6)
 
 **via weld** (`solver.via_weld`) selects how a via is joined to its copper.
 ADR 0016 requires the weld column to be charge-neutral:
