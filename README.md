@@ -253,7 +253,8 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   analytic ~0.07, legacy 0.999), and a 6 mm signal-via link matches an
   independent transmission-line model to 0.005 / 3.9 deg at 1-5 GHz
   (`tools/check_via_link_tl.py`).  `solver.via_surface`, which compensated
-  the old weld, is deprecated.
+  the old weld, is deprecated; the tree/loop vertical basis now takes the
+  neutral node welds (tent vs tree/loop agree to 4e-12).
 - **ADR 0014 multi-dielectric via:** per-layer full-stack vertical tables with
   reciprocal `-r_tm` cross-layer continuation and scalar `u/v` charge kernel;
   2-eps via inductance **0.295007–0.296979 nH** across `n_z=10/18/26`,

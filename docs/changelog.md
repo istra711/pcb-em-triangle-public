@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-19 - Tree/loop basis takes node welds; subgrid weld fallback removed
+
+- `via_assembly._pivot_node_columns`: a vertical welded to several horizontal
+  columns (the neutral split-edge interior weld, or the legacy multi-row cell
+  node) is re-coordinatised exactly (`s = sum_k w_k x_k` becomes the pivot
+  column, `T -> T R1`, `R1` invertible) before `_tree_loop_transform`; the job
+  no longer refuses node merges with `vertical_basis = "tree_loop"`.  Tent vs
+  tree/loop: `max |dS|` 3.7e-12 / 3.6e-12 (FFT, two/one dielectric), 1e-13
+  (dense), also on the formerly refused two-row legacy node.
+- The blanket "subgrid -> legacy weld" fallback is removed: subgrid refuses
+  vias anyway, and the fallback had put `subgrid.auto` jobs that refine
+  nothing (plain raster) on the legacy weld (`weld_charge_max = 1`).  `auto`
+  now falls back only per via without copper on both sides of an edge.
+- Tests: `test_tree_loop_job` (pivot algebra test, node-weld acceptance with
+  tent equality, invariance on the default weld), `test_far_field_export`
+  (tree/loop on the neutral weld equals tent); targeted **29 passed**.  Full
+  suite **761 passed in 36:53** (includes the `via_surface` deprecation and
+  the transmission-line via-link test).
+
 ## 2026-12-19 - `via_surface` deprecated; signal-via link against a transmission-line model
 
 - New independent gate `tools/check_via_link_tl.py`

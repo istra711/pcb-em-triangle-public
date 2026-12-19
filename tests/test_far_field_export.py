@@ -258,14 +258,13 @@ def test_via_weld_option_validation(tmp_path):
     from mom2d.job import JobError
     with pytest.raises(JobError):
         _interior(tmp_path, "bad", 1.5, weld="sideways")
-    with pytest.raises(JobError):
-        _interior(tmp_path, "tl", 1.5, weld="neutral",
-                  extra_solver={"vertical_basis": "tree_loop"})
-    # tree/loop needs one-to-one welds; an interior via is a node merge in
-    # both weld modes and stays refused (as it was before via_weld existed)
-    with pytest.raises(JobError):
-        _interior(tmp_path, "tl_auto", 1.5,
-                  extra_solver={"vertical_basis": "tree_loop"})
+    # tree/loop takes the neutral node weld (pivoted to one column) and
+    # gives the tent answer
+    rep_t, s_t = _interior(tmp_path, "tl", 1.5, weld="neutral",
+                           extra_solver={"vertical_basis": "tree_loop"})
+    rep_n, s_n = _interior(tmp_path, "tent", 1.5, weld="neutral")
+    assert rep_t["weld_charge_max"] == pytest.approx(0.0, abs=1e-9)
+    np.testing.assert_allclose(s_t, s_n, rtol=1e-9, atol=1e-12)
 
 
 def test_far_field_refuses_cache_and_adaptive(tmp_path):

@@ -3,9 +3,9 @@
 Date: 2026-12-18. Status: **export implemented and validated end to end for
 charge-neutral via welds**, now the default for strip-end and interior vias
 (energy balance 0.995-0.9997, mirror pairs 3e-13 / 1.6e-13); **line ports
-refused**; jobs that fall back to the legacy weld (`via_surface`, subgrid,
-tree/loop, no copper on both sides) report `weld_neutral = false` (see
-"Findings").
+refused**; jobs that fall back to the legacy weld (explicit
+`via_weld = "legacy"`, or a via without copper on both sides of an edge)
+report `weld_neutral = false` (see "Findings").
 
 ## Why the export runs inside the solve
 
@@ -162,9 +162,8 @@ reported per frequency/port.
    beyond radiation (ADR 0016 follow-up): a 0.2 mm signal via to an inner
    strip reflected 98 % at 1 GHz (`|S21|` 0.19, neutral 0.9997) and a
    grounding via in a line did not short it (`|S21|` 0.999, neutral 0.054,
-   analytic ~0.07).  `auto` keeps the legacy weld only where the neutral one
-   is not supported yet (subgrid, `via_surface`, tree/loop, no copper on both
-   sides) and reports it.
+   analytic ~0.07).  `auto` keeps the legacy weld only for a via without
+   copper on both sides of an edge and reports it (`via_weld_legacy`).
 3. **Vertical current sign (pinned).**  `VERTICAL_SIGN = +1` (current along
    `+z`, downwards): with neutral welds the edge stubs give 0.9951 / 0.9991 /
    0.9979 at 2 / 4 / 6 GHz; `-1` gives 0.89 / 0.81 / 1.65 on both ends.
@@ -183,5 +182,9 @@ weld only): the neutral thin-wire via matches an independent
 transmission-line model of the signal-via link (`tools/check_via_link_tl.py`,
 `|d S21|` <= 0.005, <= 3.9 deg at 1-5 GHz); `via_surface` does not.
 
-Next solver work: neutral welds for subgrid refinement and the tree/loop
-basis.
+Since 2026-12-19 the tree/loop basis takes node welds (exact pivot of each
+node to one coordinate; tent vs tree/loop agree to <= 3.7e-12), and the
+subgrid exception was dropped (subgrid refuses vias; the blanket fallback had
+put `subgrid.auto` jobs that refine nothing on the legacy weld).  `auto`
+falls back to the legacy weld only per via without copper on both sides of
+an edge, listed in `via_weld_legacy`.

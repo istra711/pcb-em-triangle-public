@@ -4,8 +4,8 @@ The basis change is an invertible reparameterisation of the existing welded
 subspace: ``T_new = T_old @ R`` with ``R`` acting on the reduced vertical
 columns.  These tests pin the algebra (vertical rows equal ``B``, welds and
 port readouts stay exact), the job-level S-parameter invariance for the dense
-and FFT paths, and the explicit refusal of node merges that have no unique
-vertical column.
+and FFT paths, and node merges (several horizontal columns per vertical),
+which are pivoted to one coordinate before the tree/loop change.
 """
 
 from __future__ import annotations
@@ -92,10 +92,33 @@ def test_tree_loop_transform_groups_weights_and_validation():
         with pytest.raises(ValueError):
             _tree_loop_transform(t4, 0, 4, tree_scale=bad_scale)
 
-    # A node merge has two nonzeros in the vertical row -> refused.
-    t_node = _merge_transform(3, 1, {0: [(0, 1.0), (1, 1.0)]})
-    with pytest.raises(ValueError, match="one-to-one"):
-        _tree_loop_transform(t_node, 3, 1)
+
+def test_tree_loop_transform_pivots_node_merges_exactly():
+    # A node merge (two nonzeros in the vertical row, e.g. the neutral
+    # split-edge weld w = +1 / -1) is pivoted to one coordinate first
+    # (_pivot_node_columns); the result must be the same Galerkin problem.
+    n_h, n_v = 3, 2
+    for weights in ([(0, 1.0), (1, -1.0)], [(0, 1.0), (1, 1.0)],
+                    [(0, 2.0), (1, 0.5)]):
+        t_old = _merge_transform(n_h, n_v, {0: weights})
+        t_new = _tree_loop_transform(t_old, n_h, n_v, tree_scale=30.0)
+        dense_old, dense_new = t_old.toarray(), t_new.toarray()
+        # vertical rows are exactly the tree/loop basis on two columns
+        vrows = dense_new[n_h:, :]
+        assert np.count_nonzero(np.abs(vrows).sum(axis=0) > 1e-14) == 2
+        rng = np.random.default_rng(7)
+        n_old = n_h + n_v
+        a = rng.normal(size=(n_old, n_old)) + 1j * rng.normal(size=(n_old, n_old))
+        z = a + a.T + 3.0 * n_old * np.eye(n_old)
+        e = rng.normal(size=n_old) + 0j
+        x_old = np.linalg.solve(dense_old.T @ z @ dense_old, dense_old.T @ e)
+        x_new = np.linalg.solve(dense_new.T @ z @ dense_new, dense_new.T @ e)
+        np.testing.assert_allclose(dense_old @ x_old, dense_new @ x_new,
+                                   rtol=1e-11, atol=1e-12)
+    # two verticals may not share one node column
+    with pytest.raises(ValueError):
+        _merge_transform(3, 2, {0: [(0, 1.0), (1, 1.0)],
+                                1: [(1, 1.0), (2, 1.0)]})
 
 
 def _base_job(two_layer: bool):
@@ -117,12 +140,10 @@ def _base_job(two_layer: bool):
              "y_mm": 1.5},
         ],
         "sweep": {"f_hz": [1.0e9]},
-        # The tree/loop basis needs one-to-one welds; the charge-neutral
-        # interior weld is a two-column node (ADR 0016 follow-up), so these
-        # basis-invariance tests compare both bases on the legacy weld.
+        # Default via weld (auto = charge-neutral split-edge node); the
+        # tree/loop basis pivots node welds to one column (2026-12-19).
         "solver": {"z0": 50.0, "horizontal": "fft", "n_z": 5, "nseg": 2,
-                   "direct_max": 0, "toeplitz_direct": "off",
-                   "via_weld": "legacy"},
+                   "direct_max": 0, "toeplitz_direct": "off"},
     }
 
 
@@ -178,17 +199,18 @@ def test_job_rejects_bad_tree_loop_options_and_node_merge():
             with pytest.raises(JobError):
                 build(load_job(p), freq_hz=1.0e9)
 
-        # A two-row strip makes the interior via a node merge (two horizontal
-        # rooftops): the tree/loop basis must refuse it explicitly.
-        node = copy.deepcopy(base)
-        node["copper"]["0"] = [{"x0_mm": 0.0, "y0_mm": 0.0,
-                                "x1_mm": 6.0, "y1_mm": 1.0}]
-        node["vias"] = [{"layer": 0, "x_mm": 3.0, "y_mm": 0.25,
-                         "r_mm": 0.05}]
-        for p in node["ports"]:
-            p["y_mm"] = 0.25
-        node["solver"]["vertical_basis"] = "tree_loop"
-        p = d / "node.json"
-        p.write_text(json.dumps(node), encoding="utf-8")
-        with pytest.raises(JobError, match="one-to-one"):
-            build(load_job(p), freq_hz=1.0e9)
+
+
+def test_tree_loop_accepts_node_welds_and_matches_tent():
+    # Node welds (the neutral split-edge interior weld, and the legacy
+    # two-row cell node that used to be refused) are pivoted to one column;
+    # tree/loop and tent must give the same S-matrix.
+    for weld, rows in (("auto", (1.0, 2.0)), ("legacy", (0.5, 2.5))):
+        base = _base_job(two_layer=True)
+        base["solver"]["via_weld"] = weld
+        base["copper"]["0"][0]["y0_mm"], base["copper"]["0"][0]["y1_mm"] = rows
+        rep_tent, s_tent = _run_config(base, "dense", "tent")
+        rep_tree, s_tree = _run_config(base, "dense", "tree_loop")
+        assert rep_tree["vertical_basis"] == "tree_loop"
+        assert rep_tree["weld_charge_max"] == (0.0 if weld == "auto" else 1.0)
+        np.testing.assert_allclose(s_tree, s_tent, rtol=1e-10, atol=1e-12)

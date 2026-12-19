@@ -139,9 +139,9 @@ decision 1**: strip-end vias were welded with a fixed weight `+1` (left end
   joining the strip-end result; the legacy weld read `Zin` 1.81 + 29.9j ohm
   instead of ~15 + 238j ohm at 4 GHz for a via 1.25 mm from the end.
   `auto` keeps the legacy weld (reported in `via_weld_legacy`,
-  `weld_charge_max = 1`) for subgrid refinement, `solver.via_surface`, the
-  tree/loop basis and vias without copper on both sides of an edge;
-  `via_weld = "legacy"` reproduces old results.
+  `weld_charge_max = 1`) only for vias without copper on both sides of an
+  edge (the first version also did so for subgrid, `via_surface` and
+  tree/loop; see below); `via_weld = "legacy"` reproduces old results.
 * **What the legacy interior weld did to S-parameters (1 GHz):** a 0.2 mm
   signal via from layer 0 to an inner strip read `|S21|` **0.19** /
   `|S11|` 0.98 (neutral: **0.9997** / 0.023; one-layer `copper_z` vs
@@ -157,9 +157,18 @@ decision 1**: strip-end vias were welded with a fixed weight `+1` (left end
   0.005 in `|S21|` and 3.9 deg at 1-5 GHz, while legacy + `via_surface` is off
   by up to 0.34 and 53 deg.  `via_surface` now runs only with
   `via_weld = "legacy"`; otherwise the job is refused.
-* **Tree/loop:** needs one-to-one welds; an interior via is a node merge in
-  both weld modes and stays refused, as before.  Its basis-invariance tests
-  run on `via_weld = "legacy"`.
+* **Tree/loop (2026-12-19):** node welds are now accepted.
+  `via_assembly._pivot_node_columns` re-coordinatises each node exactly
+  (`s = sum_k w_k x_k` becomes the pivot column, the other `x_k` stay free,
+  `T -> T R1` with `R1` invertible), after which the one-to-one tree/loop
+  change applies unchanged.  Tent vs tree/loop on the neutral interior weld and
+  on the formerly refused two-row legacy node: `max |dS|` <= 3.7e-12 (FFT) /
+  1e-13 (dense).
+* **Subgrid (2026-12-19):** refinement and aggregation refuse vias
+  (`subgrid.py`), so no weld fallback is needed; the first version's blanket
+  subgrid fallback wrongly put `subgrid.auto` jobs that refine nothing (plain
+  raster) on the legacy weld and was removed.  With `via_surface` deprecated,
+  `auto` falls back only per via when no edge has copper on both sides.
 * **Tests changed because they pinned the defect:**
   `test_multidielectric_via` (`|S21| > 0.5` for a grounded via -> shunt short
   0.03-0.12), `test_job` inner-via pair (two-layer reference 0.0863 + 0.1688j

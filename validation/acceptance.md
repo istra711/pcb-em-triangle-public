@@ -4,6 +4,12 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Tree/loop with node welds; subgrid fallback removed (2026-12-19):**
+  exact pivot of node welds (`_pivot_node_columns`); tent vs tree/loop
+  `max |dS|` <= 3.7e-12 (FFT) / 1e-13 (dense) on the neutral interior weld
+  and on the formerly refused two-row legacy node.  `auto` falls back to the
+  legacy weld only per via without copper on both sides of an edge.  Full
+  suite **761 passed in 36:53**.
 - **Signal-via link vs transmission-line model (2026-12-19):**
   `tools/check_via_link_tl.py`, `validation/gate5/via_link_tl.json`.  6 mm
   link (microstrip -> via through antipad -> stripline with a 4.75 mm open
