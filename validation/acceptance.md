@@ -12,7 +12,9 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
   exit 0; air via stub `--currents --far-field` exit 0, balance 0.9951 /
   0.9993 validated, `weld_charge_max` 0; via link 1 GHz 0.9890 / -22.61 deg
   vs TL 0.9884 / -23.14 deg; line-port far field refused.  Full suite 761
-  passed.
+  passed (Windows); private CI on `02e42f7` **success** (Ubuntu 751 passed,
+  10 skipped gmsh-only, 17:34); public `public-export-check` on `f3fcccc`
+  **success**.
 - **Tree/loop with node welds; subgrid fallback removed (2026-12-19):**
   exact pivot of node welds (`_pivot_node_columns`); tent vs tree/loop
   `max |dS|` <= 3.7e-12 (FFT) / 1e-13 (dense) on the neutral interior weld

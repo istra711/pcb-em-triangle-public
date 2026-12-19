@@ -20,6 +20,10 @@
   -23.14 deg); line-port job: far-field export refused, solve exit 0.
 - Public export: `release/mom2d-gui-v0.1.6-windows-x64.exe` replaces v0.1.5;
   README link, size, version notes and SHA-256 updated.
+- CI: private `tests` on `02e42f7` **success** in 18:15 (Ubuntu: **751 passed,
+  10 skipped** gmsh-only, in 17:34); public `public-export-check` on `f3fcccc`
+  **success** ("public export OK: mom2d-gui-v0.1.6-windows-x64.exe, 103213426
+  bytes").
 
 ## 2026-12-19 - Tree/loop basis takes node welds; subgrid weld fallback removed
 
