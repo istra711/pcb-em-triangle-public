@@ -16,16 +16,24 @@ calibration.
 ## Windows GUI executable
 
 The prebuilt EXE is located in the **`release/` folder** of this repository:
-[`release/mom2d-gui-v0.1.6-windows-x64.exe`](release/mom2d-gui-v0.1.6-windows-x64.exe)
+[`release/mom2d-gui-v0.1.7-windows-x64.exe`](release/mom2d-gui-v0.1.7-windows-x64.exe)
 (98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`).
-**Version 0.1.6 corrects via S-parameters:** vias are now welded
+SHA-256 `9ecf6233561d4238904bbb46c29ab801a0c770e471088fd1480ea2d0c7c39a5f`).
+**Version 0.1.7 exposes the v0.1.6 solver changes in the GUI:** the Solver
+tab has a **via weld** selector (`auto` default = charge-neutral welds,
+interior vias snap to a cell edge; `legacy` = v0.1.5), and a **Run outputs**
+box with *Export far field* (theta/phi steps): a Run writes
+`<touchstone>.farfield.npz`, logs radiated/accepted power and the energy
+balance per frequency and port, and says `VALIDATED` only when the balance
+passed with neutral welds (otherwise `WARNING`).  Warnings appear for
+adaptive/line-port/triangle/PEC-top jobs and for the deprecated
+`solver.via_surface`.  Tooltips, F1 help and the formats dialogue are updated.
+**Version 0.1.6 corrected via S-parameters:** vias are welded
 charge-neutrally (ADR 0016) in every job, so results of jobs with vias differ
 from v0.1.5 (a signal via to an inner strip transmits 0.9997 instead of 0.19
-at 1 GHz; a grounding via now shorts its line).  It also adds the far-field
-export (`run --far-field`, energy-balance checked) and deprecates
-`solver.via_surface`; `solver.via_weld = "legacy"` reproduces v0.1.5.
+at 1 GHz; a grounding via now shorts its line); `solver.via_weld = "legacy"`
+reproduces v0.1.5.
 Earlier features: the Gate 4 Schwarz preconditioner, the Gate 6 loss and
 radiation checks, the ADR 0014 multi-dielectric via support, the opt-in
 Tree/Loop vertical basis in the job solver, layered top-interface far-field /
@@ -89,11 +97,14 @@ The current Gate 7 table, raw JSON results and all previous findings are in
 [`validation/acceptance.md`](validation/acceptance.md) and
 [`validation/gate7/SUMMARY.md`](validation/gate7/SUMMARY.md).
 
-Current release: **v0.1.6** (2026-12-19), with charge-neutral via welds in
-every job (corrected via S-parameters), the far-field / radiated-power export
-with energy-balance check, tree/loop node welds and the `via_surface`
-deprecation; v0.1.5 (2026-12-15) added the GUI speed presets, surface-current
-maps and the **Currents** tab.
+Current release: **v0.1.7** (2026-12-19), the GUI for the v0.1.6 solver
+changes: **via weld** selector (`auto`/`neutral`/`legacy`), *Export far field*
+with an energy-balance check printed as `VALIDATED`/`WARNING` in the Run log,
+warnings for `legacy` welds and deprecated `via_surface`, updated tooltips
+and F1 help.  v0.1.6 added charge-neutral via welds in every job (corrected
+via S-parameters), the far-field / radiated-power export, tree/loop node
+welds and the `via_surface` deprecation; v0.1.5 (2026-12-15) added the GUI
+speed presets, surface-current maps and the **Currents** tab.
 See [`docs/changelog.md`](docs/changelog.md) for the release notes.
 
 ---
@@ -135,7 +146,10 @@ See [`docs/changelog.md`](docs/changelog.md) for the release notes.
   curve fit, a Currents tab (surface-current maps with arrows, copper/port/via
   overlay, dB/linear/phase, PNG/PDF and CSV export), a 2-port TRL calibration
   tab, and the Solver panel's **Fast tol (1e-6)** preset, `preconditioner`
-  selector and Toeplitz/terminal-thread controls.
+  selector, Toeplitz/terminal-thread controls, **via weld** selector and
+  **Run outputs** box (*Export far field* with theta/phi steps; the Run log
+  shows the per-frequency/port balance check and marks a result `VALIDATED`
+  or `WARNING`).
 
 ![Solver slice: strip, via and layered ground with the frill port](docs/figures/report/fig02-geometry.png)
 *Solver model: a multilayer PCB is reduced to planar metal layers separated by
@@ -286,7 +300,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 | [`tests/`](tests/) | test suite sources (85 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
-| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.6-windows-x64.exe`) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.7-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the

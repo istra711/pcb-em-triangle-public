@@ -34,7 +34,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from mom2d.build_info import get_build_info  # noqa: E402
 from mom2d.gui.app import App  # noqa: E402
-from mom2d.gui.state import PortSpec, Project, RectSpec  # noqa: E402
+from mom2d.gui.state import (LayerSpec, PortSpec, Project,  # noqa: E402
+                             RectSpec, ViaSpec)
 from mom2d.touchstone import read_touchstone_file  # noqa: E402
 
 EXAMPLE = ROOT / "examples" / "gui" / "coupled_50mm"
@@ -88,6 +89,22 @@ def small_project() -> Project:
     p.freqs_hz = [1e9]
     p.solver["horizontal"] = "fft"
     p.solver["direct_max"] = 0
+    return p
+
+
+def via_stub_project() -> Project:
+    """Air via stub over PEC: a lossless far-field case with an exact check."""
+    p = Project()
+    p.layers = [LayerSpec("air", 1.0, 1.0, 0.0)]
+    p.top, p.bottom = "open", "pec"
+    p.cell_mm = 1.0
+    p.margin_mm = 1.0
+    p.rects = [RectSpec(0, 0.0, 0.0, 8.0, 3.0)]
+    p.vias = [ViaSpec(0, 0.0, 1.5, 0.2)]
+    p.ports = [PortSpec("P1", "via", 0, 0.0, 1.5, 0)]
+    p.freqs_hz = [3e9]
+    p.solver["horizontal"] = "dense"
+    p.solver["n_z"] = 7
     return p
 
 
@@ -455,6 +472,73 @@ def run_script(args: argparse.Namespace) -> dict:
             app._clear_curve_fit()
             check(app._curve_fit is None and not app.fit_enabled.get(),
                   "curve fit can be cleared")
+
+            # v0.1.6: via weld selector and far-field export through the GUI.
+            # An air via stub over PEC (lossless, no surface wave) must close
+            # the energy balance; the log must say VALIDATED.
+            stub_dir = tmp / "ffstub"
+            stub_dir.mkdir(exist_ok=True)
+            stub = via_stub_project()
+            stub_job = stub_dir / "stub.json"
+            load_into_app(app, stub, stub_job)
+            check(app.via_weld_var.get() == "auto",
+                  "via weld selector defaults to auto")
+            app.far_field_var.set(True)
+            app.ff_theta_var.set("15")
+            app.ff_phi_var.set("30")
+            app._apply_ui()
+            app.touchstone_var.set(str(stub_dir / "stub.s1p"))
+            app.report_var.set(str(stub_dir / "stub.report.json"))
+            app.currents_var.set(str(stub_dir / "stub.currents.npz"))
+            clear_log(app)
+            t0 = time.perf_counter()
+            app._run()
+            wait_run(app, timeout_s=args.run_timeout)
+            report["timings_s"]["far_field_run"] = time.perf_counter() - t0
+            ff_text = log_text(app)
+            ff_npz = stub_dir / "stub.farfield.npz"
+            check("--far-field" in ff_text,
+                  "Run passes --far-field to the solver")
+            check(ff_npz.exists(), "Run writes the far-field NPZ")
+            check("far field VALIDATED" in ff_text,
+                  "Run log reports the validated far field", ff_text[-800:])
+            check("via weld=auto" in ff_text,
+                  "solver setup line names the via weld")
+            sdata = json.loads((stub_dir / "stub.report.json").read_text(
+                encoding="utf-8"))
+            ffs = sdata.get("far_field", {})
+            check(ffs.get("balance_validated") is True
+                  and ffs.get("weld_neutral") is True,
+                  "report far-field summary is validated and weld-neutral",
+                  ffs.get("results"))
+            report["solver"]["far_field"] = {
+                "balance": [r.get("balance") for r in ffs.get("results", [])],
+                "weld_charge_max": sdata.get("weld_charge_max"),
+            }
+            saved = json.loads(stub_job.read_text(encoding="utf-8"))
+            check(saved["solver"].get("via_weld") == "auto"
+                  and saved.get("gui", {}).get("far_field", {}).get("enabled")
+                  is True,
+                  "job JSON stores via weld and the far-field GUI settings")
+            reloaded = Project.load_job(stub_job)
+            load_into_app(app, reloaded, stub_job)
+            check(app.far_field_var.get() is True
+                  and app.ff_theta_var.get() == "15",
+                  "far-field settings round-trip through the job file")
+            app.via_weld_var.set("legacy")
+            app._apply_ui()
+            check(app.project.solver.get("via_weld") == "legacy",
+                  "via weld legacy is applied to the project")
+            check(any("legacy" in n for n in app.project.via_notes()),
+                  "legacy via weld produces a warning note")
+            app.ff_theta_var.set("7")
+            try:
+                app._far_field_settings()
+                bad_step = False
+            except Exception:
+                bad_step = True
+            check(bad_step, "a theta step that does not divide 90 is refused")
+            app.far_field_var.set(False)
 
             if args.example_run:
                 # Optional longer gate: run the real 50 mm example through the

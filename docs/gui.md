@@ -82,7 +82,9 @@ available as `.[mesh]`.
    spacing, adaptive), **Meshing** (`uniform`, `subgrid`, `auto`, `triangle`
    and the triangle backend) and **Solver** (`Z0`, workers, `n_z`,
    `direct_max`, `nseg`, `maxiter`, `restart`, `tol`, `toeplitz`,
-   `toeplitz max`, `terminal threads`, `preconditioner`, `Fast tol (1e-6)`).
+   `toeplitz max`, `terminal threads`, `preconditioner`, `Fast tol (1e-6)`,
+   `via weld` and the **Run outputs** box with *Export far field* and the
+   theta/phi step in degrees).
    The controls are grouped by tab;
    the details below explain them in workflow order.  **Fit cell** derives a cell from the
    current copper when a feature is under one cell: at least four cells
@@ -210,6 +212,14 @@ available as `.[mesh]`.
    `max residual n/a (check only; no solve)`.  When the child exits, the GUI
    appends the end marker and the measured overall runtime, for example
    `####################### END (total runtime: 05:23) #######################`.
+   With *Export far field* ticked (since v0.1.6) the Run adds `--far-field
+   <touchstone>.farfield.npz` and the theta/phi steps, and writes the
+   far-field summary (radiated and accepted power, `balance` with its check,
+   peak field, directivity) to the log and the report; a run whose check
+   failed says `WARNING ... NOT validated`.  Unsuitable jobs (adaptive sweep,
+   line ports, triangle backend, PEC top) are flagged in the log; see *Via
+   welds and far-field export* below.  For a Run the solver setup line also
+   names `via weld=<auto|neutral|legacy>` when the project has vias.
 6. **Results** - the Touchstone is loaded automatically after a run.  Select
    one or more `Sij` traces, switch between **dB**, **linear** and **Smith**,
    inspect the table, or save the plot as PNG/PDF.  Any `.s1p`-`.s4p` file can
@@ -336,12 +346,18 @@ When the GUI saves a job it includes a `gui` section:
   "currents": "out.currents.npz",
   "current_mode": "db",
   "current_vectors": true,
+  "far_field": {"enabled": false, "theta_step_deg": 5.0,
+                "phi_step_deg": 5.0},
   "window": "1100x680+..."
 }
 ```
 
 `touchstone`, `report` and `currents` are stored relative to the job file and
-resolved against the job directory on load.  `copper_masks[].file` and the optional
+resolved against the job directory on load.  The far-field NPZ path is derived
+from the Touchstone path (`<stem>.farfield.npz`).  `far_field` stores the
+*Export far field* checkbox and the angle steps; an invalid step is refused by
+Run and `Apply settings`, while saving falls back to 5 deg so a half-typed
+field does not block saving a project.  `copper_masks[].file` and the optional
 Gerber source are also relative to the job file.  A job without a `gui`
 section remains valid; the GUI uses its current defaults.
 If results have been loaded, the job also carries a top-level `results`
@@ -356,7 +372,11 @@ patches, mesh advice, Help/F1 content and zoom preservation, saves/reloads the
 job and GUI settings, and then launches real child-process **Check** and
 **Run** jobs.  It verifies the `solver setup:` line, verbose stage output, the
 `END` marker, touchstone/report/currents-NPZ output, the Results-tab switch and
-that the Currents tab loads the exported map after the run.
+that the Currents tab loads the exported map after the run.  It also runs an
+air via stub with *Export far field*: the Run must pass `--far-field`, write
+the NPZ, log `far field VALIDATED` and the `via weld=auto` setup text, store
+the via weld and far-field settings in the job and reload them, warn on
+`legacy`, and refuse a theta step that does not divide 90.
 
 ```powershell
 $env:PYTHONPATH='src'
@@ -469,6 +489,44 @@ direct Toeplitz/BTTB/LU solves ignore the tolerance.  **preconditioner** is
 preconditioner for large irregular single-plane planar blocks (no vias or
 multi-plane stacks; the job raises a clear error if requested outside that
 scope).
+
+### Via welds and far-field export (v0.1.6)
+
+**via weld** (`solver.via_weld`) selects how a via is joined to its copper.
+ADR 0016 requires the weld column to be charge-neutral:
+
+- `auto` (default): every via is welded neutrally.  A via at a strip end uses
+  the end ramp.  An interior via is moved onto the nearest cell edge of its
+  row (a cell-centred via takes the edge towards the domain centre; at most
+  half a cell) and welded to the two half-ramps of that edge.  The report
+  writes the solved positions as `via_positions_mm` and the largest residual
+  weld charge as `weld_charge_max` (0 = neutral).
+- `neutral`: like `auto`, but a via that cannot be welded neutrally (no copper
+  on both sides of an edge) stops with an error instead of falling back.
+- `legacy`: reproduces v0.1.5 and earlier, whose via welds were not neutral.
+  Those S-parameters were wrong: a 0.2 mm signal via to an inner strip
+  reflected 98 % at 1 GHz (now transmits 0.9997) and a grounding via in a line
+  did not short it (now `|S21| = 0.054`, analytic ~0.07).  The GUI shows a
+  warning when `legacy` is selected or a loaded job contains
+  `solver.via_surface`; `via_surface` is deprecated and only runs together
+  with `legacy`.
+
+**Export far field** (Run outputs) adds `--far-field` to a Run.  The solver
+writes `E_theta`/`E_phi` at 1 m over the upper half-space, the radiated
+space-wave power, the accepted port power (Thevenin 1 V source with `Z0`), the
+energy balance `P_rad/P_accepted` with its check (`exact` for lossless air
+over PEC: must be 1 within 5 %; `upper_bound` for a lossless dielectric;
+`not_checked` for lossy stacks), the peak field and the directivity per
+frequency and port to `mom2d.farfield.v1` (`<touchstone>.farfield.npz`, loaded
+by `mom2d.far_field_export.load_far_field`).  The Run log prints the same
+summary and says `VALIDATED` only when the check passed and the welds are
+neutral; otherwise it prints a `WARNING` and the levels must not be used as
+validated absolute values.  Fields scale with the source voltage and with
+`1/r`.  The export needs an explicit frequency list, the raster backend, an
+open top and `via` ports; `line` ports are refused because their lumped feed
+current is not part of the model.  Theta and phi steps must divide 90 and 360
+(radiated power always uses the fine 181 x 91 grid).  A graphical far-field
+pattern view is not part of this version.
 
 Raster widths are quantised.  Two identical 2.54 mm traces can display as 2 and
 3 cells at a 1.0 mm cell because the cell centres are separated by 7.62 mm,

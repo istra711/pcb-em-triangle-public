@@ -4,6 +4,16 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Release v0.1.7 (2026-12-19):** Windows GUI EXE **98.4 MB** (103,220,454
+  bytes), SHA-256
+  `9ecf6233561d4238904bbb46c29ab801a0c770e471088fd1480ea2d0c7c39a5f`, with
+  the GUI for via weld (`auto`/`neutral`/`legacy`) and far-field export
+  (Run outputs, log summary with validation warning, tooltips/F1/formats
+  updated, docs/gui.md and docs/testing.md).  Real-GUI automation **72/72
+  checks PASS**; `tests/test_gui_state.py` **26 passed** (4 new).  Frozen-EXE
+  smoke: version 0.1.7, `run --check` 0, via stub balance 0.9951 / 0.9993
+  validated, via link 0.9890 vs TL 0.9884, line ports refused.  Full suite
+  **765 passed in 37:26** (Windows).
 - **Release v0.1.6 (2026-12-19):** Windows GUI EXE **98.4 MB** (103,213,426
   bytes), SHA-256
   `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`, with

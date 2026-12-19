@@ -14,9 +14,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mom2d.cli import build_parser  # noqa: E402
-from mom2d.gui.state import (FAST_SOLVER_TOL, PortSpec, Project,  # noqa: E402
-                             ProjectError, RectSpec, ViaSpec,
-                             gui_preconditioner_value)
+from mom2d.gui.state import (FAST_SOLVER_TOL, LayerSpec, PortSpec,  # noqa: E402
+                             Project, ProjectError, RectSpec, ViaSpec,
+                             VIA_WELD_CHOICES, far_field_gui_settings,
+                             far_field_log_text, gui_preconditioner_value,
+                             gui_via_weld_value)
 from mom2d.job import build, load_job  # noqa: E402
 from mom2d.step_outline import read_step_outline  # noqa: E402
 
@@ -433,6 +435,113 @@ M02*
         port = p.port_at(0, 0.01, 0.7)
         self.assertEqual(port.x_mm, 0.0)
         self.assertAlmostEqual(port.y_mm, 0.5)
+
+    def test_via_weld_option_round_trips_through_the_job(self):
+        self.assertEqual(VIA_WELD_CHOICES, ("auto", "neutral", "legacy"))
+        self.assertEqual(Project().solver["via_weld"], "auto")
+        for raw, want in ((None, "auto"), ("", "auto"), ("NEUTRAL", "neutral"),
+                          ("legacy", "legacy"), ("bogus", "auto")):
+            self.assertEqual(gui_via_weld_value(raw), want)
+        p = Project()
+        p.cell_mm = 0.5
+        p.rects = [RectSpec(0, 0.0, 0.0, 3.0, 1.5)]
+        p.ports = [PortSpec("P1", "line", 0, 0.0, 0.75),
+                   PortSpec("P2", "line", 0, 3.0, 0.75)]
+        p.vias = [ViaSpec(0, 1.5, 0.75, 0.1)]
+        p.solver["via_weld"] = "neutral"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "j.json"
+            job = p.to_job(path)
+            self.assertEqual(job["solver"]["via_weld"], "neutral")
+            path.write_text(json.dumps(job), encoding="utf-8")
+            back = Project.load_job(path)
+        self.assertEqual(back.solver["via_weld"], "neutral")
+
+    def test_via_notes_warn_on_deprecated_and_legacy_weld(self):
+        p = Project()
+        p.rects = [RectSpec(0, 0.0, 0.0, 3.0, 1.5)]
+        self.assertEqual(p.via_notes(), [])
+        p.vias = [ViaSpec(0, 1.5, 0.75, 0.1)]
+        self.assertTrue(any("via_positions_mm" in n for n in p.via_notes()))
+        p.solver["via_weld"] = "legacy"
+        notes = p.via_notes()
+        self.assertTrue(any("ADR 0016" in n for n in notes))
+        p.solver["via_surface"] = {"excess": "axis"}
+        self.assertTrue(any("via_surface" in n and "deprecated" in n
+                            for n in p.via_notes()))
+        p.solver["via_weld"] = "neutral"
+        self.assertTrue(any("via_surface" in n and "deprecated" in n
+                            for n in p.via_notes()))
+
+    def test_far_field_preflight_lists_the_solvers_refusals(self):
+        p = Project()
+        p.layers = [LayerSpec("air", 1.0, 1.0, 0.0)]
+        p.rects = [RectSpec(0, 0.0, 0.0, 8.0, 3.0)]
+        p.vias = [ViaSpec(0, 0.0, 1.5, 0.2)]
+        p.ports = [PortSpec("P1", "via", 0, 0.0, 1.5, 0)]
+        p.freqs_hz = [3e9]
+        self.assertEqual(p.far_field_preflight(), [])
+        p.adaptive = True
+        self.assertTrue(any("adaptive" in w
+                            for w in p.far_field_preflight()))
+        p.adaptive = False
+        p.ports = [PortSpec("P1", "line", 0, 0.0, 1.5),
+                   PortSpec("P2", "line", 0, 8.0, 1.5)]
+        self.assertTrue(any("line ports" in w and "P1" in w
+                            for w in p.far_field_preflight()))
+        p.ports = [PortSpec("P1", "via", 0, 0.0, 1.5, 0)]
+        p.top = "pec"
+        self.assertTrue(any("open top" in w for w in p.far_field_preflight()))
+        p.top = "open"
+        p.solver["via_weld"] = "legacy"
+        self.assertTrue(any("legacy" in w for w in p.far_field_preflight()))
+        p.solver["mesh"] = "triangle"
+        self.assertTrue(any("raster" in w for w in p.far_field_preflight()))
+
+    def test_far_field_gui_settings_and_log_text(self):
+        self.assertEqual(
+            far_field_gui_settings(None),
+            {"enabled": False, "theta_step_deg": 5.0, "phi_step_deg": 5.0})
+        self.assertEqual(
+            far_field_gui_settings(
+                {"far_field": {"enabled": True, "theta_step_deg": 15,
+                               "phi_step_deg": "30"}}),
+            {"enabled": True, "theta_step_deg": 15.0, "phi_step_deg": 30.0})
+        self.assertEqual(
+            far_field_gui_settings({"far_field": {"theta_step_deg": "x"}}),
+            {"enabled": False, "theta_step_deg": 5.0, "phi_step_deg": 5.0})
+        p = Project()
+        p.rects = [RectSpec(0, 0.0, 0.0, 3.0, 1.5)]
+        p.ports = [PortSpec("P1", "line", 0, 0.0, 0.75),
+                   PortSpec("P2", "line", 0, 3.0, 0.75)]
+        p.gui = {"far_field": {"enabled": True, "theta_step_deg": 15.0,
+                               "phi_step_deg": 30.0}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "j.json"
+            path.write_text(json.dumps(p.to_job(path)), encoding="utf-8")
+            back = Project.load_job(path)
+        self.assertTrue(back.gui["far_field"]["enabled"])
+        self.assertIn("no summary", far_field_log_text(None))
+        self.assertIn("NOT AVAILABLE",
+                      far_field_log_text({"available": False, "reason": "x"}))
+        summary = {"available": True, "file": "a.farfield.npz",
+                   "balance_check_kind": "exact", "weld_neutral": True,
+                   "balance_validated": True,
+                   "results": [{"freq_hz": 4e9, "port": "P1",
+                                "p_rad_w": 1.0e-4, "p_accepted_w": 1.0e-4,
+                                "balance": 0.999, "balance_check": "pass",
+                                "e_max_v_per_m_at_1m": 0.2, "d_max_dbi": 5.1,
+                                "d_max_theta_deg": 30.0,
+                                "d_max_phi_deg": 180.0}]}
+        text = far_field_log_text(summary)
+        self.assertIn("4 GHz P1", text)
+        self.assertIn("balance 0.9990 (pass)", text)
+        self.assertIn("VALIDATED", text)
+        self.assertNotIn("WARNING", text)
+        summary["balance_validated"] = False
+        text = far_field_log_text(summary)
+        self.assertIn("WARNING", text)
+        self.assertNotIn("VALIDATED by", text)
 
     def test_step_outline(self):
         text = """ISO-10303-21;

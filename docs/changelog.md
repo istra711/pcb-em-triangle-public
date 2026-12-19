@@ -1,5 +1,44 @@
 # Changelog
 
+## 2026-12-19 - Release v0.1.7: GUI for via welds and far-field export; documentation
+
+- Version bumped to **0.1.7** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- **GUI (`src/mom2d/gui/`):** the Solver tab has a **via weld** selector
+  (`auto`/`neutral`/`legacy`, stored as `solver.via_weld`) and a **Run
+  outputs** box with *Export far field* and theta/phi steps (`--far-field
+  <touchstone>.farfield.npz`, `--far-field-theta-step/phi-step` stored under
+  `gui.far_field`).  A Run logs the far-field summary per frequency/port
+  (P_rad, P_accepted, balance + check, peak field, directivity) and says
+  `VALIDATED` only when the energy balance passed with neutral welds,
+  otherwise `WARNING`; unsuitable jobs (adaptive sweep, line ports, triangle
+  backend, PEC top, legacy weld) are flagged before the solve
+  (`Project.far_field_preflight`).  `Project.via_notes` warns on `legacy`
+  welds, the interior-via snap and a deprecated `solver.via_surface`; the
+  solver setup line names `via weld=...`.  Steps that do not divide 90/360
+  are refused by Run/Apply (`angle_grid`), while saving a job falls back to
+  5 deg.  Tooltips, F1 quick help and the *Formats and limitations* dialog
+  describe the new controls, the neutral welds and the far-field limits.
+- **Tests:** `tests/test_gui_state.py` gains four tests (via-weld round trip,
+  via notes, far-field preflight, GUI settings + log text; 26 passed in the
+  module); `validation/gui_automation.py` adds real-GUI checks (air via stub
+  with *Export far field*: `--far-field` passed, NPZ written, log
+  `far field VALIDATED`, `via weld=auto` setup text, job stores and reloads
+  the settings, `legacy` warns, a theta step not dividing 90 is refused):
+  **72/72 checks PASS**.
+- **Docs:** `docs/gui.md` (workflow, GUI settings, new section *Via welds and
+  far-field export*, automation) and `docs/testing.md` (current test count,
+  far-field/via checks and the two validation tools).
+- **EXE:** built into `gui_exe_release_v0.1.7/`, **98.4 MB** (103,220,454
+  bytes), SHA-256
+  `9ecf6233561d4238904bbb46c29ab801a0c770e471088fd1480ea2d0c7c39a5f`.
+  Frozen-EXE smoke: `--version` -> `mom2d 0.1.7`, `run --check` exit 0, via
+  stub with `--currents` + `--far-field` balance 0.9951 / 0.9993 validated,
+  `weld_charge_max` 0, via link 1 GHz 0.9890 / -22.61 deg vs TL 0.9884 /
+  -23.14 deg, line-port far field refused.
+- Full suite **765 passed in 37:26** (Windows, Python 3.11); targeted
+  `test_gui_state.py` 26 passed, `test_gui_results.py` 5 passed, GUI automation
+  72/72 checks PASS.
+
 ## 2026-12-19 - Release v0.1.6: Windows GUI EXE with neutral via welds and far-field export
 
 - Version bumped to **0.1.6** in `pyproject.toml` and `src/mom2d/__init__.py`.

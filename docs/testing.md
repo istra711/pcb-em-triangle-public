@@ -1,10 +1,11 @@
-# Running the test suite without waiting 23 minutes
+# Running the test suite without waiting 35 minutes
 
 No — the full suite does **not** need to run after every edit.  The suite is
 deliberately mixed: fast unit gates plus slow integration/physics gates.  The
-current full suite has 623 tests and takes roughly 23 minutes on this machine
-(1357.70 s, 2026-12-04; the previous 623-test suite took 1381.87 s on
-2026-12-04).
+current full suite has 765 tests and takes roughly 35 minutes on this machine
+(2026-12-19: 761 tests in 36:53 before the four GUI tests of v0.1.6/v0.1.7
+were added; earlier 623 tests took about 23 minutes on 2026-12-04).  Headless
+CI on Linux runs 751 passed + 10 skipped (gmsh-only) in about 17.5 minutes.
 Use a three-level policy:
 
 | level | when | command |
@@ -54,8 +55,17 @@ python validation/mesh_bench/triangle_gmsh_shapes.py
 # H-matrix probe on the 0.635 mm filter matrix (needs the filter runner output)
 python validation/mesh_bench/triangle_hmatrix_probe.py
 
-# import / GUI-state work
+# import / GUI-state work (in v0.1.6: via weld, far-field export, GUI round trip)
 python -m pytest tests/test_gerber.py tests/test_layout_masks.py tests/test_gui_state.py -q
+
+# far-field export and via welds (2026-12-18/19)
+python -m pytest tests/test_far_field_export.py tests/test_tree_loop_job.py tests/test_via_surface_job.py tests/test_via_surface.py tests/test_multidielectric_via.py -q
+python -m pytest tests/test_job.py -q -k "inner_layer or signal_via"
+python tools/check_far_field_export.py --out validation/gate6/far_field_export.json   # 8 gates
+python tools/check_via_link_tl.py --out validation/gate5/via_link_tl.json            # TL via-link gate
+
+# real Tk GUI automation incl. far-field export (needs a desktop display):
+python validation/gui_automation.py --json validation/gui_automation.json
 
 # last failed test only
 python -m pytest --lf -q
