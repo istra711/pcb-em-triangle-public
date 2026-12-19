@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-19 - Release v0.1.6: Windows GUI EXE with neutral via welds and far-field export
+
+- Version bumped to **0.1.6** in `pyproject.toml` and `src/mom2d/__init__.py`.
+- Built via `packaging/build_windows_exe.ps1` into `gui_exe_release_v0.1.6/`:
+  **98.4 MB** (103,213,426 bytes) single-file PyInstaller EXE, SHA-256
+  `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`.
+- Contents since v0.1.5: far-field export (`run --far-field`), charge-neutral
+  strip-end and interior via welds by default (`solver.via_weld`), the
+  terminal-support assembly fix, tree/loop node welds, `via_surface`
+  deprecation and the transmission-line via-link gate.  **S-parameters of
+  jobs with vias change** (correction); `via_weld = "legacy"` reproduces
+  v0.1.5.
+- Frozen-EXE smoke test: `--version` -> `mom2d 0.1.6`; `run --check` exit 0;
+  air via stub with `--currents` and `--far-field` exit 0, residual 0,
+  `weld_charge_max` 0, via placed at (1.5, 2.25) mm, balance 0.9951 / 0.9993
+  (validated, `weld_neutral`), currents NPZ `(2, 1, 1, 12, 60)` finite;
+  6 mm via link at 1 GHz `|S21|` 0.9890 / -22.61 deg (TL model 0.9884 /
+  -23.14 deg); line-port job: far-field export refused, solve exit 0.
+- Public export: `release/mom2d-gui-v0.1.6-windows-x64.exe` replaces v0.1.5;
+  README link, size, version notes and SHA-256 updated.
+
 ## 2026-12-19 - Tree/loop basis takes node welds; subgrid weld fallback removed
 
 - `via_assembly._pivot_node_columns`: a vertical welded to several horizontal

@@ -16,11 +16,17 @@ calibration.
 ## Windows GUI executable
 
 The prebuilt EXE is located in the **`release/` folder** of this repository:
-[`release/mom2d-gui-v0.1.5-windows-x64.exe`](release/mom2d-gui-v0.1.5-windows-x64.exe)
+[`release/mom2d-gui-v0.1.6-windows-x64.exe`](release/mom2d-gui-v0.1.6-windows-x64.exe)
 (98.4 MB single-file PyInstaller build, no Python installation required;
 unsigned binary, Windows SmartScreen may ask for confirmation;
-SHA-256 `1095cbf31aa57acc4f83391400468b8d2540ffb250e6b376904d90364d83a683`).
-Version 0.1.5 includes the Gate 4 Schwarz preconditioner, the Gate 6 loss and
+SHA-256 `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`).
+**Version 0.1.6 corrects via S-parameters:** vias are now welded
+charge-neutrally (ADR 0016) in every job, so results of jobs with vias differ
+from v0.1.5 (a signal via to an inner strip transmits 0.9997 instead of 0.19
+at 1 GHz; a grounding via now shorts its line).  It also adds the far-field
+export (`run --far-field`, energy-balance checked) and deprecates
+`solver.via_surface`; `solver.via_weld = "legacy"` reproduces v0.1.5.
+Earlier features: the Gate 4 Schwarz preconditioner, the Gate 6 loss and
 radiation checks, the ADR 0014 multi-dielectric via support, the opt-in
 Tree/Loop vertical basis in the job solver, layered top-interface far-field /
 radiated-power validation, surface-current maps with NPZ/CSV/PNG export and
@@ -83,9 +89,11 @@ The current Gate 7 table, raw JSON results and all previous findings are in
 [`validation/acceptance.md`](validation/acceptance.md) and
 [`validation/gate7/SUMMARY.md`](validation/gate7/SUMMARY.md).
 
-Current release: **v0.1.5** (2026-12-15), with the Windows GUI speed presets,
-automatic parallel terminal-thread cap, surface-current maps and **Currents**
-tab, opt-in Tree/Loop job basis and layered top-interface far-field validation.
+Current release: **v0.1.6** (2026-12-19), with charge-neutral via welds in
+every job (corrected via S-parameters), the far-field / radiated-power export
+with energy-balance check, tree/loop node welds and the `via_surface`
+deprecation; v0.1.5 (2026-12-15) added the GUI speed presets, surface-current
+maps and the **Currents** tab.
 See [`docs/changelog.md`](docs/changelog.md) for the release notes.
 
 ---
@@ -116,8 +124,8 @@ See [`docs/changelog.md`](docs/changelog.md) for the release notes.
   surface-current maps (complex `Jx`/`Jy` plus via currents) exported to
   compressed NPZ/CSV and rendered in the GUI **Currents** tab or with
   `tools/plot_current_map.py` (magnitude dB/linear/phase, arrows, copper/port/
-  via overlay; PNG/PDF).  Since 2026-12-18 (source, not yet in the v0.1.5
-  EXE): `run --far-field out.farfield.npz` exports `E_theta`/`E_phi` at 1 m,
+  via overlay; PNG/PDF).  Since v0.1.6: `run --far-field out.farfield.npz`
+  exports `E_theta`/`E_phi` at 1 m,
   radiated power, accepted port power and an energy-balance check per
   frequency/port (`mom2d.farfield.v1`), computed at solve time from the
   rooftop and via currents; `line` ports are refused (see
@@ -245,8 +253,8 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
   included.  Job far-field export (2026-12-18): solved-dipole far-field power
   vs MoM `0.5 Re(V I*)` **0.994-1.000**, vertical via currents vs image theory
   **4.6e-12**.  The energy balance exposed that the job path did not weld
-  vias charge-neutrally (ADR 0016); fixed in source on 2026-12-18/19 (not yet
-  in the v0.1.5 EXE): via-fed air stubs close the balance to
+  vias charge-neutrally (ADR 0016); fixed in v0.1.6 (2026-12-18/19):
+  via-fed air stubs close the balance to
   **0.995-0.9997** (strip-end and interior vias, mirror pairs 3e-13 /
   2e-14), a signal via to an inner strip transmits **0.9997** at 1 GHz
   (legacy weld 0.19), a grounding via shorts its line (`|S21|` 0.054 vs
@@ -278,7 +286,7 @@ and `|S21| = −0.98 dB` at 10 GHz. Geometry, data and Touchstone files:
 | [`tests/`](tests/) | test suite sources (85 test modules): geometry, Green's functions, assembly, FFT, ports, vias, GUI, jobs, exports |
 | [`tools/`](tools/) | validation and check scripts, benchmarks, report builders, solver-test project generators |
 | [`examples/`](examples/) | GUI projects (ring resonator, coupled lines, filters, patch, stub, U-bend), Gerber/STEP examples, report figure scripts; solver-test projects in [`examples/gui/solver_tests/`](examples/gui/solver_tests/README.md) |
-| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.5-windows-x64.exe`) |
+| [`release/`](release/) | prebuilt Windows GUI executable (`mom2d-gui-v0.1.6-windows-x64.exe`) |
 
 **What is not here:** `src/` (the solver source), CST/HFSS project files,
 solver-control scripts for commercial tools. The public repository is the

@@ -4,6 +4,15 @@ A phase is done when its gate passes, not when the code runs. Gates accumulate.
 
 ## Status update 2026-12-15 (Phase 0 after ADR 0016, Phase 1 Gate 5)
 
+- **Release v0.1.6 (2026-12-19):** Windows GUI EXE **98.4 MB** (103,213,426
+  bytes), SHA-256
+  `90de3ef9fc28754c864a31342ca9661eb47ed2e0a8102819ecee82e1466283fa`, with
+  neutral via welds, far-field export, tree/loop node welds and the
+  `via_surface` deprecation.  Frozen-EXE smoke: version 0.1.6; `run --check`
+  exit 0; air via stub `--currents --far-field` exit 0, balance 0.9951 /
+  0.9993 validated, `weld_charge_max` 0; via link 1 GHz 0.9890 / -22.61 deg
+  vs TL 0.9884 / -23.14 deg; line-port far field refused.  Full suite 761
+  passed.
 - **Tree/loop with node welds; subgrid fallback removed (2026-12-19):**
   exact pivot of node welds (`_pivot_node_columns`); tent vs tree/loop
   `max |dS|` <= 3.7e-12 (FFT) / 1e-13 (dense) on the neutral interior weld
